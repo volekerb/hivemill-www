@@ -7,7 +7,7 @@ a pinned commit. Nothing outside the checkout is read; the only network use is
 
 Subcommands
   build           --src CHECKOUT [--out catalog/catalog.json] [--overrides FILE]
-  check           --src CHECKOUT [--catalog FILE] [--overrides FILE] [--skip-pages]
+  check           --src CHECKOUT [--catalog FILE] [--overrides FILE] [--skip-pages] [--content-only]
                   also fails when catalog/index.html or a detail page differs from a fresh render
   verify-snippets --src CHECKOUT [--catalog FILE] [--network]
   render          --in catalog/catalog.json --out catalog/index.html
@@ -611,6 +611,9 @@ def choosing_component(item, overrides):
                       "A Hivemill installation and the Herdr app for Mac. Apply the dashboard integration from your factory checkout."),
     }
     when, requires = defaults[item["kind"]]
+    if item.get("status") == "legacy":
+        when, requires = ("Read this role to understand or maintain a setup built on the old chat-agent pipeline.",
+                          "The old chat-agent pipeline. The runner does not use this role.")
     return ('<section class="component-section" id="use"><h2>When to use it</h2><p>%s</p>'
             '<h3>Requirements</h3><p>%s</p></section>' %
             (esc(overrides.get("use_when", when)), esc(overrides.get("requirements", requires))))
@@ -648,7 +651,9 @@ def install_panel(item):
     else:
         label = "Claude Code" if snippets[0].startswith("/plugin ") else "Terminal"
         groups = [(label, snippets)]
-    if item["kind"] == "role":
+    if item.get("status") == "legacy" and item["kind"] == "role":
+        direction = "This role is unsupported. Download the file only for reference or an old pipeline setup."
+    elif item["kind"] == "role":
         direction = "Download the role file and adapt its instructions for your agent."
     elif item["kind"] == "dashboard":
         direction = "From your Hivemill checkout, preview the changes before applying them."

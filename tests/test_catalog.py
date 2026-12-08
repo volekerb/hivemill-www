@@ -467,6 +467,10 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('id="legacy"', legacy)
         self.assertNotIn('catalog-status', current)
         self.assertNotIn('id="legacy"', current)
+        self.assertNotIn("agent team", legacy)
+        self.assertNotIn("adapt its instructions", legacy)
+        self.assertIn("This role is unsupported.", legacy)
+        self.assertIn("adapt its instructions", current)
         self.assertEqual(index.count('<span class="catalog-status">Legacy</span>'), 2)
 
     def test_published_catalog_names_no_removed_command(self):
