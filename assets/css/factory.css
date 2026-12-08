@@ -243,12 +243,12 @@ header.site nav a:hover::after,header.site nav a[aria-current]::after { transfor
 .film-page .page-head { padding-block:4.5rem 2rem; }
 .film-page .page-head h1 { max-width:none; font-size:clamp(3rem,6vw,6rem); }
 .film-page .film-chapters { display:grid; grid-template-columns:repeat(2,1fr); gap:0 4rem; margin-top:3rem; }
-.film-page .film-chapters article { display:grid; grid-template-columns:5rem 1fr; gap:0 1.2rem; padding-block:1.5rem; border-top:1px solid var(--line); }
+.film-page .film-chapters article { display:block; padding-block:1.5rem; border-top:1px solid var(--line); }
 .film-page .film-chapters h2 { margin:0 0 .75rem; font-size:1.6rem; }
-.film-page .film-chapters p { grid-column:2; }
+.film-page .film-chapters p { margin:0; }
 .chapter-seek { align-self:start; display:flex; justify-content:space-between; gap:.6rem; padding:.5rem .6rem; border:1px solid var(--line); border-radius:4px; background:none; color:var(--honey-ink); font-size:.74rem; }
 .chapter-seek:hover { background:var(--tint); }
-@media(max-width:767px) { .film-page .film-chapters { grid-template-columns:1fr; } .film-page .film-chapters article { grid-template-columns:4.5rem 1fr; gap:0 1rem; } .film-page .page-head { padding-top:3rem; } }
+@media(max-width:767px) { .film-page .film-chapters { grid-template-columns:1fr; } .film-page .page-head { padding-top:3rem; } }
 .inspect-image { display:inline-flex; padding:.25rem 0; background:none; border:0; color:var(--ink-2); font-size:.72rem; text-decoration:underline; text-underline-offset:4px; }
 .inspect-image:hover { color:var(--ink); }
 .product-lightbox { max-width:min(94vw,1400px); max-height:94dvh; padding:3rem 1.2rem 1.2rem; border:1px solid var(--line); border-radius:10px; background:var(--bg); color:var(--ink); }

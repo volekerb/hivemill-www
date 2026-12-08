@@ -61,21 +61,16 @@
 </section>
 
 <section class="product-stage section wrap" id="product" aria-labelledby="product-heading">
- <div class="product-stage-heading"><div><p class="eyebrow">Inside Hivemill</p><h2 id="product-heading">See the factory at work.</h2></div><p>The legacy pipeline’s web dashboard, with fictional demo data.</p></div>
- <div class="product-console" hidden>
-  <div class="console-toolbar"><div class="console-tabs" role="group" aria-label="Choose a product view">
-   <button type="button" data-product-view="index.html" aria-pressed="true">Overview</button>
-   <button type="button" data-product-view="tasks.html" aria-pressed="false">Tasks</button>
-   <button type="button" data-product-view="resources.html" aria-pressed="false">Resources</button>
-   <button type="button" data-product-view="tokens.html" aria-pressed="false">Cost &amp; usage</button>
-  </div><a class="console-open" href="demo/" id="open-product">Open demo <span aria-hidden="true">↗</span></a></div>
-  <div class="console-viewport" aria-busy="true"><iframe title="Hivemill product preview: Overview. Fictional demo data." data-src="demo/index.html" loading="lazy" tabindex="-1"></iframe><span class="console-loading" role="status">Loading the product view…</span></div>
-  <div class="console-caption"><p id="product-view-caption" aria-live="polite">Goals, active agents and decisions that need you.</p><button type="button" class="text-button" id="interact-product" hidden>Interact with demo <span aria-hidden="true">↗</span></button></div>
- </div>
- <noscript>  <figure class="product-wide"><picture><source media="(max-width: 40rem) and (prefers-color-scheme: dark)" type="image/webp" srcset="assets/img/tasks-dark-1x.webp 1x, assets/img/tasks-dark-2x.webp 2x" width="480" height="540"><source media="(max-width: 40rem) and (prefers-color-scheme: dark)" type="image/png" srcset="assets/img/tasks-dark-1x.png 1x, assets/img/tasks-dark-2x.png 2x" width="480" height="540"><source media="(max-width: 40rem)" type="image/webp" srcset="assets/img/tasks-light-1x.webp 1x, assets/img/tasks-light-2x.webp 2x" width="480" height="540"><source media="(max-width: 40rem)" type="image/png" srcset="assets/img/tasks-light-1x.png 1x, assets/img/tasks-light-2x.png 2x" width="480" height="540"><source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/img/tasks-wide-dark-1x.webp 1x, assets/img/tasks-wide-dark-2x.webp 2x" width="1024" height="560"><source media="(prefers-color-scheme: dark)" type="image/png" srcset="assets/img/tasks-wide-dark-1x.png 1x, assets/img/tasks-wide-dark-2x.png 2x" width="1024" height="560"><source type="image/webp" srcset="assets/img/tasks-wide-light-1x.webp 1x, assets/img/tasks-wide-light-2x.webp 2x" width="1024" height="560"><img src="assets/img/tasks-wide-light-1x.png" srcset="assets/img/tasks-wide-light-1x.png 1x, assets/img/tasks-wide-light-2x.png 2x" width="1024" height="560" alt="The Hivemill tasks page: each task with its status, goal and agent" loading="lazy" decoding="async"></picture><figcaption>The actual Hivemill task view. Fictional demo data.</figcaption></figure><p><a class="text-link" href="demo/">Explore the demo ↗</a></p></noscript>
+ <div class="product-stage-heading"><div><p class="eyebrow">Inside Hivemill</p><h2 id="product-heading">See the factory at work.</h2></div><p>The current runner console, with fictional demo data.</p></div>
+ <figure class="product-wide"><picture>
+              <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="assets/img/home-current-dark-1x.webp 1x, assets/img/home-current-dark-2x.webp 2x" width="520" height="320">
+              <source media="(prefers-color-scheme: dark)" type="image/png" srcset="assets/img/home-current-dark-1x.png 1x, assets/img/home-current-dark-2x.png 2x" width="520" height="320">
+              <source type="image/webp" srcset="assets/img/home-current-light-1x.webp 1x, assets/img/home-current-light-2x.webp 2x" width="520" height="320">
+              <img src="assets/img/home-current-light-1x.png" srcset="assets/img/home-current-light-1x.png 1x, assets/img/home-current-light-2x.png 2x" width="520" height="320" alt="Hivemill web overview with activity and items needing the owner" loading="lazy" decoding="async">
+            </picture><figcaption>The native runner’s Home console. Fictional demo data.</figcaption></figure>
  <div class="product-context" id="visibility">
-  <div><h3>Runner reports</h3><p>Cost per merged PR, hours to merge, rounds and verdicts per task in <code>hivemill report</code>, plus a morning digest. The web dashboard shown here reads the legacy pipeline.</p></div>
-  <div><h3>Owner queue</h3><p>Questions for you wait in one queue and never block other work. Answer them from any terminal.</p></div>
+  <div><h3>Runner reports</h3><p>Cost per merged PR, hours to merge, rounds and verdicts per task in <code>hivemill report</code>, plus a morning digest. The console reads the native runner’s work and event history.</p></div>
+  <div><h3>Owner queue</h3><p>Questions for you wait in one queue. Answer from the boss chat or console; unrelated work continues when its own gates allow it.</p></div>
   <div class="product-context-links"><a class="text-link" href="guides/watch/">Explore monitoring <span aria-hidden="true">↗</span></a><a class="text-link" href="film/">Watch the walkthrough <span aria-hidden="true">↗</span></a></div>
   <p class="product-cost-note">Costs are estimated from session transcripts at API list prices, not invoices.</p>
  </div>

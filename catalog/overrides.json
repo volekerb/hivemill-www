@@ -13,9 +13,9 @@
   },
   "plugin:hivemill": {
     "icon": "catalog",
-    "summary": "The guided installer for the legacy pipeline. The runner is built from source.",
-    "use_when": "Install the legacy pipeline on a Debian or Ubuntu host. For the runner, follow the installation guide.",
-    "requirements": "A fresh Debian or Ubuntu host and a logged-in Claude Code. The installer guide documents the remaining dependencies."
+    "summary": "Guide Claude Code through installing the native Go runner.",
+    "use_when": "Set up a Hivemill factory and its dependencies using the guided installer.",
+    "requirements": "Claude Code and a supported Linux or macOS host. Follow the installer prerequisite checks."
   },
   "plugin:hivemill-spend": {
     "icon": "spend",
@@ -127,13 +127,19 @@
   },
   "skill:hivemill/setup": {
     "icon": "install",
-    "summary": "Guide Claude Code through installing the legacy pipeline.",
-    "use_when": "Set up the legacy pipeline with the installer. For the runner, follow the installation guide.",
-    "requirements": "A fresh Debian or Ubuntu host and a logged-in Claude Code. The installer guide documents the remaining dependencies."
+    "summary": "Guide Claude Code through installing the native Go runner.",
+    "use_when": "Set up a Hivemill factory and its dependencies using the guided installer.",
+    "requirements": "Claude Code and a supported Linux or macOS host. Follow the installer prerequisite checks."
   },
   "skill:hm-clean": {
     "icon": "clean",
     "summary": "Planned tools for deterministic factory resource cleanup.",
     "use_when": "Inspect the resource-hygiene proposal and implementation status."
+  },
+  "skill:hivemill/waste-triage": {
+    "icon": "spend",
+    "summary": "Explain where estimated token spend goes and propose bounded fixes.",
+    "use_when": "Review repeated failures, idle sessions and held work before starting more tasks.",
+    "requirements": "The native hivemill executable, factory report access and an owner-started Claude Code session. Read-only; estimates are not invoices."
   }
 }
