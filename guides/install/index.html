@@ -52,7 +52,7 @@
         <div class="ed-title">
           <p class="ed-kicker">Operator guide / Installation</p>
           <h1>Install the<br>runner.</h1>
-          <p class="ed-lead">Build the Hivemill runner from source on Linux or macOS. Start with the prerequisites, then add a project and run your first task.</p>
+          <p class="ed-lead">Build Hivemill v0.6.0 (pre-release) from source on Linux or macOS. Start with the prerequisites, then add a project and run your first task.</p>
           <a class="ed-link" href="#before-you-start">Check the prerequisites<span aria-hidden="true">↓</span></a>
         </div>
         <div class="ed-command-plate" aria-labelledby="commands-title">
@@ -65,14 +65,14 @@
             <li>
               <p>Clone the repository</p>
               <div class="ed-command">
-                <code id="c1">git clone https://github.com/volekerb/hivemill ~/hivemill</code>
+                <code id="c1">git clone --branch v0.6.0 https://github.com/volekerb/hivemill ~/hivemill</code>
                 <button type="button" class="copy" data-copy="c1" aria-label="Copy clone command" hidden>Copy</button>
               </div>
             </li>
             <li>
               <p>Build the runner</p>
               <div class="ed-command">
-                <code id="c2">cd ~/hivemill/go &amp;&amp; go build -o ~/.local/bin/hivemill ./cmd/hivemill</code>
+                <code id="c2">mkdir -p ~/.local/bin &amp;&amp; cd ~/hivemill/go &amp;&amp; go build -o ~/.local/bin/hivemill ./cmd/hivemill</code>
                 <button type="button" class="copy" data-copy="c2" aria-label="Copy build command" hidden>Copy</button>
               </div>
             </li>
@@ -108,7 +108,7 @@
             <dl class="ed-defs">
               <div>
                 <dt>A machine</dt>
-                <dd>Linux or macOS with Go 1.27 to build the runner, and git. Python 3 is needed only for tasks whose proofs are Python unittest tests. A laptop works; runs pause while it sleeps. A homelab box or server keeps work moving with the laptop closed.</dd>
+                <dd>Linux or macOS with Go 1.27.3 to build the runner, and git. Hivemill’s runtime and tests are Go-only; install any additional tools required by your own project’s acceptance commands. A laptop works; runs pause while it sleeps. A homelab box or server keeps work moving with the laptop closed.</dd>
               </div>
               <div>
                 <dt>Claude Code</dt>
@@ -127,9 +127,10 @@
           <section class="ed-chapter" id="setup" aria-labelledby="setup-title">
             <p class="ed-kicker">First task</p>
             <h2 id="setup-title">Add a project and a task.</h2>
-            <p>Run the three commands above; add <code>--noreply-email</code> with your GitHub noreply address to <code>init</code>. The home can be any empty directory; it does not live inside the clone. Then set <code>FACTORY_HOME=~/hivemill-home</code>. Add your repository with <code>hivemill project add</code>, file a goal with <code>hivemill goal new</code> and a task with <code>hivemill task add</code>. Every acceptance criterion names its proof, or the task is refused.</p>
-            <p>The guided installer (<code>/hivemill:setup</code>) installs the native Go runner and checks its prerequisites. The source-build steps above remain available.</p>
-            <a class="ed-link" href="https://github.com/volekerb/hivemill/blob/main/docs/option-b-runner.md#standalone-install-no-old-factory-cli">Read the full install steps<span aria-hidden="true">↗</span></a>
+            <p>Run the three commands above; add <code>--noreply-email</code> with your GitHub noreply address to <code>init</code>. The home can be any empty directory; it does not live inside the clone. Ensure <code>~/.local/bin</code> is on PATH, then run <code>export FACTORY_HOME=~/hivemill-home</code> in each shell that operates this home. Add your repository with <code>hivemill project add</code>, file a goal with <code>hivemill goal new</code> and a task with <code>hivemill task add</code>. Every acceptance criterion names its proof, or the task is refused.</p>
+            <p>The guided installer (<code>/hivemill:setup</code>) installs the native Go runner and checks its prerequisites. For an installer-created Linux checkout, build the guard before starting sessions: <code>cd ~/factory &amp;&amp; bash ci/build_guard.sh . ~/.local/lib/factory "$(command -v go)"</code>. The guard fails closed until that build exists. On macOS, use the standalone source-build path above; the installer-checkout guard builder does not support macOS.</p>
+            <p>Upgrading from v0.5.0 requires a new factory home, not an in-place database migration. Keep the old home for rollback and follow the <a href="https://github.com/volekerb/hivemill/releases/tag/v0.6.0">v0.6.0 upgrade notes</a>.</p>
+            <a class="ed-link" href="https://github.com/volekerb/hivemill/blob/main/docs/option-b-runner.md#standalone-install">Read the full install steps<span aria-hidden="true">↗</span></a>
           </section>
           <section class="ed-chapter" id="check" aria-labelledby="check-title">
             <p class="ed-kicker">Operation</p>
