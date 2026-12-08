@@ -24,7 +24,7 @@ Open `http://127.0.0.1:18440/`. Re-run the build after editing source files. The
 - `/guides/install/`, `/guides/ask-to-merge/`, `/guides/watch/`: installation, a worked delivery example, and monitoring. Existing guide URLs remain available.
 - `/factories/who-merges/`: the judge, the mechanical merge checks and an interactive example of the merge decision.
 - `/work-with-me/`: a scoped implementation and pilot path.
-- `/film/`: a silent, approximately 30-second product film with seekable chapters. The full film plays on request; the small homepage machinery loop pauses offscreen and respects reduced motion.
+- `/film/`: a silent, approximately 30-second product film with seekable chapters. The full film plays on request.
 
 The central message is “Every merged PR proven against its spec, at a known cost.” Hivemill is a self-hosted runner for Claude Code with three AI roles (planner, task session, judge); a deterministic Go runner does the gating, merging, budgets and recovery. Sessions run on the customer’s machine; Claude Code still uses its model provider. Monitoring distinguishes usage caps and budgets from estimated monetary cost. The product demo, the film and the workflow example show the legacy pipeline (a chain of chat agents), which the runner replaced; the pages say so. The catalog lists the runner’s roles and marks the legacy roles. The three business stories are examples, not customer case studies.
 
@@ -37,7 +37,7 @@ GitHub Pages uses **GitHub Actions** as its deployment source, with the existing
 - `assets/css/factory.css`: new typography, amber and graphite brand treatment, shared navigation, responsive layouts and light/dark themes.
 - `assets/js/factory.js`: workflow playback, business story selection, theme control, product image inspection and interactive real-dashboard previews. Motion respects reduced-motion preferences; content remains available without JavaScript.
 - `assets/brand/`: Higgsfield industrial imagery, original masters and the product film. `SOURCES.json` records generation IDs and capture provenance. Generated imagery is a brand metaphor; product screenshots preserve the real interface.
-- `tools/render_promo.py`: local film renderer using Pillow, fonttools with Brotli and imageio-ffmpeg. Install these optional authoring dependencies in a virtual environment, then run `python tools/render_promo.py`. Re-rendering locally consumes no credits. Its five-second Higgsfield source shot used 80 credits once; the source is reused for the opening, closing and lightweight homepage loop. Product captures stay fixed between crossfades to avoid camera jitter. Captures use fictional data; the film has no audio.
+- `tools/render_promo.py`: local film renderer using Pillow, fonttools with Brotli and imageio-ffmpeg. Install these optional authoring dependencies in a virtual environment, then run `python tools/render_promo.py`. Re-rendering locally consumes no credits. Its five-second Higgsfield source shot used 80 credits once; the source is reused for the opening and closing. Product captures stay fixed between crossfades to avoid camera jitter. Captures use fictional data; the film has no audio.
 
 ## Refresh the demo
 
@@ -74,7 +74,7 @@ The build rejects stale metadata, excludes catalog source templates from the pub
 - `assets/js/motion.js`: scroll reveals and the pipeline piece. Transform and opacity only. It does nothing under `prefers-reduced-motion: reduce`; every page is complete with JS off.
 - `assets/icons/icons.svg`: one stroke icon set (`currentColor`).
 - `assets/fonts/`: self-hosted Bricolage Grotesque and Instrument Sans (SIL OFL), `font-display: swap`, metric-matched fallbacks.
-- `assets/img/`: WebP and PNG derivatives of real Hivemill screenshots. Capture and rebuild: see `docs/screenshots.md`. `assets/img/SOURCES.json` records the source repo, commit, path and sha256 for every file.
-- Runtime remains native HTML/CSS/JavaScript with no framework bundle. The homepage video loop is approximately 360 KB and is paused when offscreen. The full film is not preloaded. Generated demo pages are fetched individually, never as a single payload.
+- `assets/img/`: WebP and PNG derivatives of real Hivemill screenshots. Capture and rebuild: see `docs/screenshots.md`. `assets/img/SOURCES.json` records the source repo, commit, path and sha256 for every WebP and PNG file. `console-tour.gif` is a copy of `docs/images/obs-v2/console-tour.gif` from the Hivemill repository (fictional demo data); `console-tour-poster.gif` is its first frame.
+- Runtime remains native HTML/CSS/JavaScript with no framework bundle. The homepage console tour is a GIF of about 5 MB, fetched only after the page has loaded. With reduced motion, data saving or no JavaScript, its still frame of about 100 KB is shown instead; the visitor can stop or play the tour. The full film is not preloaded. Generated demo pages are fetched individually, never as a single payload.
 - `assets/css/editorial.css`: shared guide, explainer and implementation-page layouts. All public pages use the same brand and navigation.
 - Product WebP derivatives use lossless compression, with the original PNG pixels retained. The homepage product showcase renders the actual interface, so text stays sharp at any screen density. Small Herdr panels retain their native capture resolution.
