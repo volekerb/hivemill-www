@@ -205,8 +205,12 @@ def lane_purpose(src, rel):
     return first_sentence(strip_links(" ".join(para)))
 
 
-def role_permissions(src, name, rel=None):
-    rel = rel if rel and os.path.isfile(os.path.join(src, rel)) else "roles/settings/%s.json.in" % name
+def role_permissions(src, name, rel=None, fallback=True):
+    """Permissions from rel, else roles/settings/<name>.json.in when fallback allows it."""
+    if not (rel and os.path.isfile(os.path.join(src, rel))):
+        if not fallback:
+            return None
+        rel = "roles/settings/%s.json.in" % name
     if not os.path.isfile(os.path.join(src, rel)):
         return None
     perms = read_json(src, rel).get("permissions", {})
@@ -238,7 +242,10 @@ def role_items(src, sha):
         seen.add(item_id)
         snippets = ["curl -fsSLO https://raw.githubusercontent.com/%s/%s/%s" % (REPO, sha, rel)]
         skills = []
-        for plugin in subdirs(src, "roles/plugins/" + name):
+        # roles/plugins/<name> and roles/settings/<name> belong to a legacy role of the
+        # same name when there is one, never to the lane role that shares its name.
+        own_assets = legacy or "role:%s-legacy" % name not in seen
+        for plugin in subdirs(src, "roles/plugins/" + name) if own_assets else []:
             snippets.append("git clone --depth 1 https://github.com/%s && claude --plugin-dir "
                             "hivemill/roles/plugins/%s/%s" % (REPO, name, plugin))
             sdir = "roles/plugins/%s/%s/skills" % (name, plugin)
@@ -252,7 +259,7 @@ def role_items(src, sha):
                 "path": rel, "file": read(src, rel), "skills": skills}
         if legacy:
             item["status"] = "legacy"
-        perms = role_permissions(src, name, settings)
+        perms = role_permissions(src, name, settings, own_assets)
         if perms:
             item["permissions"] = perms
         items.append(item)

@@ -139,11 +139,19 @@ class CatalogTest(unittest.TestCase):
 
     def test_lane_role_name_clash_keeps_id_and_legacy_role_moves_aside(self):
         self.write(os.path.join(self.src, "roles", "hivemill", "alpha.md"), "# Role: x\n\nThe lane alpha.\n")
+        self.write(os.path.join(self.src, "roles", "settings", "alpha.json.in"),
+                   json.dumps({"permissions": {"deny": ["Edit"]}}))
+        self.write(os.path.join(self.src, "roles", "plugins", "alpha", "alpha-skills", "skills", "x",
+                                "SKILL.md"), "---\nname: x\ndescription: Does x.\n---\n")
         self.commit()
         data = self.build()
         lane, legacy = self.item(data, "role:alpha"), self.item(data, "role:alpha-legacy")
         self.assertEqual((lane["path"], lane.get("status")), ("roles/hivemill/alpha.md", None))
         self.assertEqual((legacy["path"], legacy["status"], legacy["name"]), ("roles/alpha.md", "legacy", "alpha"))
+        # The legacy role's settings and plugins stay with it, not with the lane role.
+        self.assertEqual(legacy["permissions"], {"allow": [], "deny": ["Edit"]})
+        self.assertEqual([s["name"] for s in legacy["skills"]], ["x"])
+        self.assertEqual((lane.get("permissions"), lane["skills"], len(lane["snippets"])), (None, [], 1))
 
     def test_top_level_roles_are_legacy_and_lane_roles_are_not(self):
         self.write(os.path.join(self.src, "roles", "hivemill", "solo.md"), "# Role: solo\n\nRuns on the runner.\n")
@@ -435,7 +443,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_published_catalog_names_no_removed_command(self):
         catalog = os.path.join(os.path.dirname(HERE), "catalog")
-        removed = re.compile(r"factory (spawn|tick|verdict|msg) ")
+        removed = re.compile(r"\bfactory (spawn|tick|verdict|msg)\b")
         checked = 0
         for root, _, names in os.walk(catalog):
             for name in names:
@@ -478,10 +486,13 @@ class CatalogTest(unittest.TestCase):
         if not os.path.isfile(guard[1]) and os.path.isdir(go_cmd):
             # hivemill replaced the Python guard with this Go command; same arguments.
             if shutil.which("go") is None:
-                self.fail("go is needed to build the public-text guard from HIVEMILL_SOURCE")
+                if "HIVEMILL_SOURCE" in os.environ:
+                    self.fail("go is needed to build the public-text guard from HIVEMILL_SOURCE")
+                self.skipTest("install go to run the public-text guard locally")
             guard = [os.path.join(self.tmp, "ci-public-text-guard")]
-            subprocess.run(["go", "build", "-o", guard[0], "./cmd/ci-public-text-guard"],
-                           cwd=os.path.join(source, "go"), check=True, capture_output=True)
+            b = subprocess.run(["go", "build", "-o", guard[0], "./cmd/ci-public-text-guard"],
+                               cwd=os.path.join(source, "go"), capture_output=True, text=True)
+            self.assertEqual(b.returncode, 0, "building the public-text guard: " + b.stdout + b.stderr)
         elif not os.path.isfile(guard[1]):
             if "HIVEMILL_SOURCE" in os.environ:
                 self.fail("HIVEMILL_SOURCE must contain the public-text guard")
