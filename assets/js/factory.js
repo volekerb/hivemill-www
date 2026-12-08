@@ -59,24 +59,24 @@ if (header) {
  system.addEventListener('change', sync); sync(); header.append(themeButton);
 }
 
-// One physical factory shot; pause offscreen, on hidden tabs and for reduced motion.
-const heroFilm = document.querySelector('.hero-film');
+// The console tour: a still until the page has loaded, and for reduced motion unless asked.
+const heroTour = document.querySelector('.hero-film');
 const motionToggle = document.querySelector('.motion-toggle');
-if (heroFilm && motionToggle) {
- let visible = true;
- let pausedByVisitor = false;
+if (heroTour && motionToggle) {
+ const still = heroTour.getAttribute('src');
+ let chosen; // the visitor's own choice wins over the system setting
+ let loaded = document.readyState === 'complete';
+ const playing = () => chosen ?? !reduce.matches;
  const motionSync = () => {
-  if (reduce.matches || document.hidden || !visible || pausedByVisitor) { heroFilm.pause(); return; }
-  if (!heroFilm.src) heroFilm.src = heroFilm.dataset.motionSrc;
-  heroFilm.play().then(() => { motionToggle.hidden = false; motionToggle.textContent = 'Pause motion Ⅱ'; motionToggle.setAttribute('aria-label','Pause factory animation'); }).catch(() => { motionToggle.hidden = false; motionToggle.textContent = 'Play motion ▷'; motionToggle.setAttribute('aria-label','Play factory animation'); });
+  motionToggle.textContent = playing() ? 'Stop tour' : 'Play tour';
+  const src = playing() && (loaded || chosen) ? heroTour.dataset.motionSrc : still;
+  if (heroTour.getAttribute('src') !== src) heroTour.src = src;
  };
- motionToggle.addEventListener('click', () => {
-  pausedByVisitor = !heroFilm.paused;
-  if (pausedByVisitor) { heroFilm.pause(); motionToggle.textContent='Play motion ▷'; motionToggle.setAttribute('aria-label','Play factory animation'); }
-  else { if (!heroFilm.src) heroFilm.src=heroFilm.dataset.motionSrc; heroFilm.play().then(()=>{ motionToggle.textContent='Pause motion Ⅱ'; motionToggle.setAttribute('aria-label','Pause factory animation'); }).catch(()=>{}); }
- });
- new IntersectionObserver(entries => { visible=entries[0].isIntersecting; motionSync(); },{threshold:.05}).observe(heroFilm);
- reduce.addEventListener('change',motionSync); document.addEventListener('visibilitychange',motionSync);
+ motionToggle.addEventListener('click', () => { chosen = !playing(); motionSync(); });
+ reduce.addEventListener('change', () => { chosen = undefined; motionSync(); });
+ addEventListener('load', () => { loaded = true; motionSync(); }, { once:true });
+ motionToggle.hidden = false;
+ motionSync();
 }
 // Render the actual product, with browser-sharp type at any display density.
 const productFrame = document.querySelector('.console-viewport iframe');
