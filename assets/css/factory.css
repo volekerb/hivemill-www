@@ -27,17 +27,25 @@ header.site nav a[href*="work-with-me"] { background:var(--ink); color:var(--bg)
 .text-link { display:inline-flex; align-items:center; gap:1.5rem; font-size:.94rem; text-decoration:none; font-weight:500; padding:.6rem 0; }
 .text-link:hover { text-decoration:underline; } .text-link span { font-size:1.25rem; }
 .actions { align-items:center; gap:1.8rem; }
-.factory-hero { overflow-x:clip; }
-.hero-layout { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:2rem; padding-block:4.4rem; }
+.factory-hero { position:relative; isolation:isolate; min-height:650px; overflow:hidden; }
+.hero-content { position:relative; z-index:1; display:grid; grid-template-columns:minmax(0,1fr); column-gap:3rem; padding-block:5.4rem 6rem; pointer-events:none; }
+.hero-content > * { grid-column:1; min-width:0; }
+.hero-content a { pointer-events:auto; }
 .eyebrow { font-size:.73rem; letter-spacing:.13em; text-transform:uppercase; color:var(--honey-ink); font-weight:600; margin-bottom:1.5rem; }
-.hero-content h1 { font-size:clamp(3.5rem,5.2vw,5rem); max-width:16ch; letter-spacing:-.055em; }
+.hero-content h1 { font-size:clamp(3.4rem,5.2vw,4.8rem); max-width:14ch; letter-spacing:-.055em; }
 .hero-description { color:var(--ink-2); font-size:1.13rem; line-height:1.65; max-width:25rem; margin:1.8rem 0 2.1rem; }
-.hero-tour { display:flex; flex-direction:column; align-items:flex-end; gap:.75rem; }
-/* The tour is a screenshot of real UI: keep its whole frame, never crop it. */
-.hero-film { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+.hero-machine { position:absolute; z-index:0; inset:0 -7% 0 24%; background:url(../brand/hive-mill.webp) 50% 50% / cover no-repeat; mask-image:linear-gradient(to right,transparent 0%,#000 24%); }
+/* Light mode reserves separate columns for copy and dark photography.
+   Both use the same midpoint and gutter, so the headline cannot cross the image. */
 @media(min-width:1024px) {
- .hero-layout { grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:3rem; }
- .hero-content h1 { font-size:clamp(2.6rem,4.2vw,3.8rem); }
+ :root[data-theme="light"] .hero-content { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ :root[data-theme="light"] .hero-content h1 { max-width:100%; font-size:clamp(3rem,4.8vw,4.6rem); }
+ :root[data-theme="light"] .hero-machine { inset:3rem 3rem 3rem calc(50% + 1.5rem); border-radius:10px; mask-image:none; background-position:64% 50%; }
+}
+@media(min-width:1024px) and (prefers-color-scheme:light) {
+ :root:not([data-theme="dark"]) .hero-content { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ :root:not([data-theme="dark"]) .hero-content h1 { max-width:100%; font-size:clamp(3rem,4.8vw,4.6rem); }
+ :root:not([data-theme="dark"]) .hero-machine { inset:3rem 3rem 3rem calc(50% + 1.5rem); border-radius:10px; mask-image:none; background-position:64% 50%; }
 }
 .principles { display:grid; grid-template-columns:repeat(3,1fr); gap:2rem; padding-block:2rem; border-block:1px solid var(--line); }
 .principles p { display:flex; flex-direction:column; gap:.35rem; font-size:.87rem; }
@@ -308,3 +316,15 @@ header.site nav a:hover::after,header.site nav a[aria-current]::after { transfor
  .start-choice,.hosting-answers { grid-template-columns:1fr; gap:1.8rem; }
  .hosting-answers { margin-top:2rem; padding-top:1.8rem; }
 }
+
+/* Restore the brand illustration; the product film has its own reading space. */
+.walkthrough-note { color:var(--ink-2); font-size:.88rem; line-height:1.6; margin-top:1rem; }
+.walkthrough-note a { margin-left:.5rem; }
+@media(max-width:1023px) {
+ .factory-hero { min-height:0; display:flex; flex-direction:column; }
+ .hero-content { padding-block:3rem 1rem; }
+ .hero-machine { position:relative; inset:auto; width:100%; aspect-ratio:16/9; mask-image:none; background-position:center; }
+}
+
+video.film-player { display:block; width:100%; height:auto; aspect-ratio:16/9; }
+.walkthrough { scroll-margin-top:5rem; }

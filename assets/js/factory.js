@@ -59,28 +59,6 @@ if (header) {
  system.addEventListener('change', sync); sync(); header.append(themeButton);
 }
 
-// The console tour: a still until the page has loaded, and for reduced motion unless asked.
-const heroTour = document.querySelector('.hero-film');
-const motionToggle = document.querySelector('.motion-toggle');
-if (heroTour && motionToggle) {
- const still = heroTour.getAttribute('src');
- let chosen; // the visitor's own choice wins over the system setting
- let loaded = document.readyState === 'complete';
- const saveData = navigator.connection?.saveData;
- const playing = () => chosen ?? !(reduce.matches || saveData);
- const motionSync = () => {
-  motionToggle.textContent = playing() ? 'Stop tour' : 'Play tour';
-  const src = playing() && (loaded || chosen) ? heroTour.dataset.motionSrc : still;
-  if (heroTour.getAttribute('src') !== src) heroTour.src = src;
- };
- motionToggle.addEventListener('click', () => { chosen = !playing(); motionSync(); });
- reduce.addEventListener('change', () => { if (chosen !== false) chosen = undefined; motionSync(); }); // a stop stays stopped
- // A failed download puts the still back and offers Play again.
- heroTour.addEventListener('error', () => { if (heroTour.getAttribute('src') !== still) { chosen = false; motionSync(); } });
- addEventListener('load', () => { loaded = true; motionSync(); }, { once:true });
- motionToggle.hidden = false;
- motionSync();
-}
 // Render the actual product, with browser-sharp type at any display density.
 const productFrame = document.querySelector('.console-viewport iframe');
 if (productFrame) {

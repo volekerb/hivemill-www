@@ -8,11 +8,11 @@
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="assets/wordmark-light.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/img/console-tour-v060-poster.gif" as="image" fetchpriority="high">
+<link rel="preload" href="assets/brand/hive-mill.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="assets/css/v2.css">
-<link rel="stylesheet" href="assets/css/factory.css?v=2026120801">
+<link rel="stylesheet" href="assets/css/factory.css?v=2026120803">
 <script type="module" src="assets/js/motion.js"></script>
-<script type="module" src="assets/js/factory.js?v=2026120802"></script>
+<script type="module" src="assets/js/factory.js?v=2026120803"></script>
 <!-- Generated search metadata: tools/site_metadata.py -->
 <link rel="canonical" href="https://hivemill.dev/">
 <meta property="og:type" content="website">
@@ -46,18 +46,22 @@
 </div></header>
 <main id="main">
 <section class="factory-hero">
-  <div class="wrap hero-layout">
-  <div class="hero-content">
+  <div class="wrap hero-content">
     <p class="eyebrow">Hivemill v0.6.0 · Open source · Pre-release</p>
     <h1>Your AI software factory.<br>On your infrastructure.</h1>
-    <p class="hero-description">An open-source AI software factory built on <a href="https://herdr.dev">Herdr</a>, powered by Claude Code. A planner turns goals into tasks, task agents implement them, and a separate judge reviews the work.</p>
-    <div class="actions"><a class="btn btn--primary" href="https://github.com/volekerb/hivemill/releases/tag/v0.6.0">What’s new in v0.6.0 <span aria-hidden="true">↗</span></a><a class="text-link" href="work-with-me/">Discuss a pilot <span aria-hidden="true">↗</span></a></div>
+    <p class="hero-description">An open-source AI software factory built on <a href="https://herdr.dev">Herdr</a>, powered by Claude Code. Agents do the work. A deterministic Go framework coordinates it.</p>
+    <div class="actions"><a class="btn btn--primary" href="https://github.com/volekerb/hivemill/releases/tag/v0.6.0">What’s new in v0.6.0 <span aria-hidden="true">↗</span></a><a class="text-link" href="#walkthrough">Watch the walkthrough <span aria-hidden="true">↓</span></a></div>
   </div>
-  <div class="hero-tour">
-    <img class="hero-film" src="assets/img/console-tour-v060-poster.gif" data-motion-src="assets/img/console-tour-v060-1080p.gif" width="1920" height="1080" alt="A 24-second full-HD tour of the Hivemill AI factory: goals, tasks, task history, estimated spend, machine capacity and quality. Fictional demo data.">
-    <button type="button" class="motion-toggle" hidden>Stop tour</button>
-  </div>
-  </div>
+  <div class="hero-machine" role="img" aria-label="A sculptural honeycomb production line with amber workpieces and precision workstations."></div>
+</section>
+
+<section class="section wrap walkthrough" id="walkthrough" aria-labelledby="walkthrough-heading">
+  <div class="product-stage-heading"><div><p class="eyebrow">The factory in 28 seconds</p><h2 id="walkthrough-heading">Agents at work.<br>A framework in control.</h2></div><p>Budget checks, resource management and cleanup. Logs and prompts saved for debugging.</p></div>
+  <video class="film-player" controls playsinline preload="none" width="1920" height="1080" poster="assets/img/factory-motion-v060-v3-poster.gif" aria-label="Hivemill v0.6.0 factory walkthrough with fictional demo data">
+    <source src="assets/media/factory-motion-v060-v3-1080p.mp4" type="video/mp4">
+    <a href="assets/media/factory-motion-v060-v3-1080p.mp4">Download the Hivemill walkthrough</a>
+  </video>
+  <p class="walkthrough-note">Real console captures with fictional data. Costs are model-priced estimates, not invoices. <a href="film/">Watch and download the walkthrough ↗</a></p>
 </section>
 
 <section class="product-stage section wrap" id="product" aria-labelledby="product-heading">
@@ -77,7 +81,7 @@
 </section>
 
 <section class="section wrap" id="factory" aria-labelledby="workflow-heading">
- <div class="section-intro workflow-intro" id="review"><h2 id="workflow-heading">One spec.<br>A proven pull request.</h2><p>Three AI roles do the judgement: a planner, task agents and a fresh judge. A deterministic Go runner manages scheduling, checks, budgets, recovery and merging.</p></div>
+ <div class="section-intro workflow-intro" id="review"><h2 id="workflow-heading">One spec.<br>A proven pull request.</h2><p>A planner prepares tasks, agents implement them, and a separate judge reviews the PR. The Go framework enforces budget and resource limits, validates checks, records logs and prompts for debugging, and manages recovery and cleanup.</p></div>
  <div class="factory-process" data-active-stage="0">
   <div class="process-controls" role="group" aria-label="Explore the factory workflow">
    <button type="button" class="process-step" data-stage="0" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="assets/icons/icons.svg#ask"/></svg><span>Write the spec</span></button>
