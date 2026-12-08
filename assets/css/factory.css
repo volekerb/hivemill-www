@@ -27,6 +27,7 @@ header.site nav a[href*="work-with-me"] { background:var(--ink); color:var(--bg)
 .text-link { display:inline-flex; align-items:center; gap:1.5rem; font-size:.94rem; text-decoration:none; font-weight:500; padding:.6rem 0; }
 .text-link:hover { text-decoration:underline; } .text-link span { font-size:1.25rem; }
 .actions { align-items:center; gap:1.8rem; }
+.factory-hero { overflow-x:clip; }
 .hero-layout { display:grid; grid-template-columns:minmax(0,1fr); align-items:center; gap:2rem; padding-block:4.4rem; }
 .eyebrow { font-size:.73rem; letter-spacing:.13em; text-transform:uppercase; color:var(--honey-ink); font-weight:600; margin-bottom:1.5rem; }
 .hero-content h1 { font-size:clamp(3.5rem,5.2vw,5rem); max-width:16ch; letter-spacing:-.055em; }
