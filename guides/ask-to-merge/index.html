@@ -4,30 +4,30 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <title>From goal to merged pull request: a worked example | Hivemill</title>
-    <meta name="description" content="Trace fictional demo goal G-001 through its plan, pricing-table task, failed review, revised change and final merge decision.">
+    <title>From goal to owner decision: a console walkthrough | Hivemill</title>
+    <meta name="description" content="Explore the current Hivemill console: a fictional search goal, its tasks, recorded checks and an owner hold.">
 <link rel="icon" href="/assets/wordmark-light.svg" type="image/svg+xml">
     <link rel="preload" href="/assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/assets/css/v2.css">
     <link rel="stylesheet" href="/assets/css/factory.css?v=2026111807">
     <link rel="stylesheet" href="/assets/css/editorial.css?v=2026111807">
     <script type="module" src="/assets/js/motion.js"></script>
-    <script type="module" src="/assets/js/factory.js?v=2026111807"></script>
+    <script type="module" src="/assets/js/factory.js?v=2026120802"></script>
     <script type="module" src="/assets/js/editorial.js?v=2026112501"></script>
 <!-- Generated search metadata: tools/site_metadata.py -->
 <link rel="canonical" href="https://hivemill.dev/guides/ask-to-merge/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hivemill">
-<meta property="og:title" content="From goal to merged pull request: a worked example | Hivemill">
-<meta property="og:description" content="Trace fictional demo goal G-001 through its plan, pricing-table task, failed review, revised change and final merge decision.">
+<meta property="og:title" content="From goal to owner decision: a console walkthrough | Hivemill">
+<meta property="og:description" content="Explore the current Hivemill console: a fictional search goal, its tasks, recorded checks and an owner hold.">
 <meta property="og:url" content="https://hivemill.dev/guides/ask-to-merge/">
 <meta property="og:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
 <meta property="og:image:width" content="1344">
 <meta property="og:image:height" content="752">
 <meta property="og:image:alt" content="Hivemill honeycomb production line with amber workpieces">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="From goal to merged pull request: a worked example | Hivemill">
-<meta name="twitter:description" content="Trace fictional demo goal G-001 through its plan, pricing-table task, failed review, revised change and final merge decision.">
+<meta name="twitter:title" content="From goal to owner decision: a console walkthrough | Hivemill">
+<meta name="twitter:description" content="Explore the current Hivemill console: a fictional search goal, its tasks, recorded checks and an owner hold.">
 <meta name="twitter:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
 <meta name="twitter:image:alt" content="Hivemill honeycomb production line with amber workpieces">
 <!-- End generated search metadata -->
@@ -49,16 +49,16 @@
     <main id="main">
       <section class="wrap ed-opening ed-ask-opening">
         <div class="ed-title">
-          <p class="ed-kicker">Worked example / Legacy pipeline demo</p>
+          <p class="ed-kicker">Worked example / v0.6.0 console</p>
           <h1>Follow one goal.<br>Inspect each handoff.</h1>
-          <p class="ed-lead">Trace demo goal G-001 from its acceptance criteria to a pricing-table pull request that needs a second attempt. The fictional record comes from the legacy pipeline, whose boss, lead, coder, reviewer and QA the runner has replaced.</p>
+          <p class="ed-lead">Explore the fictional Faster search goal, follow its task records and inspect the background rebuild waiting for an owner decision. This is the current Go console; the sample is not a completed production run.</p>
           <a class="ed-link" href="#handoffs">Follow the handoffs<span aria-hidden="true">↓</span></a>
         </div>
         <aside class="ed-source" aria-label="Example goal from the fictional demo">
           <p class="ed-label">Fictional demo goal</p>
-          <span class="ed-source-id">G-001</span>
-          <blockquote>“Ship a simple landing page for the Acme web shop.”</blockquote>
-          <a class="ed-link" href="/demo/goal-g-001.html">Open the original goal<span aria-hidden="true">↗</span></a>
+          <span class="ed-source-id">G-002</span>
+          <blockquote>“Faster search”</blockquote>
+          <a class="ed-link" href="/demo/goal-74c398f109.html">Open the original goal<span aria-hidden="true">↗</span></a>
         </aside>
       </section>
       <div id="handoffs" class="wrap ed-handoffs">
@@ -68,71 +68,20 @@
             <h2>Read the record.<br>Check the outcome.</h2>
             <figure class="ed-shot">
               <picture>
-                <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../../assets/img/tasks-dark-1x.webp 1x, ../../assets/img/tasks-dark-2x.webp 2x" width="480" height="540">
-                <source media="(prefers-color-scheme: dark)" type="image/png" srcset="../../assets/img/tasks-dark-1x.png 1x, ../../assets/img/tasks-dark-2x.png 2x" width="480" height="540">
-                <source type="image/webp" srcset="../../assets/img/tasks-light-1x.webp 1x, ../../assets/img/tasks-light-2x.webp 2x" width="480" height="540">
-                <img src="../../assets/img/tasks-light-1x.png" srcset="../../assets/img/tasks-light-1x.png 1x, ../../assets/img/tasks-light-2x.png 2x" width="480" height="540" alt="Task status, goal and agent in the Hivemill web UI" loading="lazy" decoding="async">
+                <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../../assets/img/tasks-v060-dark-1x.webp 1x, ../../assets/img/tasks-v060-dark-2x.webp 2x" width="960" height="540">
+                <source media="(prefers-color-scheme: dark)" type="image/png" srcset="../../assets/img/tasks-v060-dark-1x.png 1x, ../../assets/img/tasks-v060-dark-2x.png 2x" width="960" height="540">
+                <source type="image/webp" srcset="../../assets/img/tasks-v060-light-1x.webp 1x, ../../assets/img/tasks-v060-light-2x.webp 2x" width="960" height="540">
+                <img src="../../assets/img/tasks-v060-light-1x.png" srcset="../../assets/img/tasks-v060-light-1x.png 1x, ../../assets/img/tasks-v060-light-2x.png 2x" width="960" height="540" alt="Task status, goal and agent in the Hivemill web UI" loading="lazy" decoding="async">
               </picture>
               <figcaption>Task list · Fictional demo data.</figcaption>
             </figure>
           </div>
         </div>
-        <ol class="ed-sequence">
-          <li data-reveal>
-            <span class="ed-index" aria-hidden="true">01</span>
-            <div>
-              <p class="ed-kicker">You + boss</p>
-              <h3>Set the outcome.</h3>
-              <p>Open G-001 and compare the original request with its success criteria.</p>
-              <p class="ed-evidence">For the Acme page, the goal calls for a hero section, a pricing table and a working contact form.</p>
-              <a class="ed-link" href="/demo/goal-g-001.html">Read the goal<span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li data-reveal>
-            <span class="ed-index" aria-hidden="true">02</span>
-            <div>
-              <p class="ed-kicker">Director + lead</p>
-              <h3>Plan the work.</h3>
-              <p>Inspect the goal’s plan: each feature maps to a task and an acceptance criterion.</p>
-              <p class="ed-evidence">Use the links in the goal record to follow the pricing-table task.</p>
-              <a class="ed-link" href="/demo/goal-g-001.html">Inspect the plan<span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li data-reveal>
-            <span class="ed-index" aria-hidden="true">03</span>
-            <div>
-              <p class="ed-kicker">Coder</p>
-              <h3>Open a pull request.</h3>
-              <p>Open T-0003 to see the assigned agent, task status and pull request reference.</p>
-              <p class="ed-evidence">In the demo, task T-0003 adds the pricing table and opens pull request #102.</p>
-              <a class="ed-link" href="/demo/task-t-0003.html">Inspect the task<span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li data-reveal>
-            <span class="ed-index" aria-hidden="true">04</span>
-            <div>
-              <p class="ed-kicker">Reviewer + QA</p>
-              <h3>Check it independently.</h3>
-              <p>Compare the failed first review with the passing review and QA verdicts on the revised change.</p>
-              <p class="ed-evidence">The two attempts stay in the history; the failed verdict is not overwritten.</p>
-              <a class="ed-link" href="/demo/task-t-0003.html">Read the verdicts<span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-          <li data-reveal>
-            <span class="ed-index" aria-hidden="true">05</span>
-            <div>
-              <p class="ed-kicker">Judge</p>
-              <h3>Make the merge decision.</h3>
-              <p>Read the final decision and compare it with the verdicts. This example uses passing review, passing QA and green CI.</p>
-              <p class="ed-evidence">The task history ends with the judge merging the second attempt.</p>
-              <a class="ed-link" href="/factories/who-merges/">Explore the merge gate<span aria-hidden="true">↗</span></a>
-            </div>
-          </li>
-        </ol>
+        <ol class="ed-sequence"><li data-reveal><span class="ed-index" aria-hidden="true">01</span><div><p class="ed-kicker">You + planner</p><h3>Set the outcome.</h3><p>Open Faster search and inspect its criteria, progress and task list.</p><p class="ed-evidence">The fixture shows a mix of merged and unfinished work.</p><a class="ed-link" href="/demo/goal-74c398f109.html">Read the goal<span aria-hidden="true">↗</span></a></div></li><li data-reveal><span class="ed-index" aria-hidden="true">02</span><div><p class="ed-kicker">Planner</p><h3>Break the goal into tasks.</h3><p>Follow the task links to see how individual changes contribute to the goal.</p><p class="ed-evidence">Each task retains its title, state and available run evidence.</p><a class="ed-link" href="/demo/goal-74c398f109.html">Inspect the plan<span aria-hidden="true">↗</span></a></div></li><li data-reveal><span class="ed-index" aria-hidden="true">03</span><div><p class="ed-kicker">Task agent</p><h3>Follow the implementation.</h3><p>Open T-107, Background rebuild, and inspect its pull request reference and history.</p><p class="ed-evidence">This fictional task is held for an owner decision.</p><a class="ed-link" href="/demo/task-3d030ef84b.html">Inspect the task<span aria-hidden="true">↗</span></a></div></li><li data-reveal><span class="ed-index" aria-hidden="true">04</span><div><p class="ed-kicker">Go runner + judge</p><h3>Inspect the checks.</h3><p>The runner executes configured gates and proofs. A separate judge reviews the proposed change.</p><p class="ed-evidence">Use the task history to inspect recorded steps; this static demo does not run checks.</p><a class="ed-link" href="/demo/task-3d030ef84b.html">Read the task story<span aria-hidden="true">↗</span></a></div></li><li data-reveal><span class="ed-index" aria-hidden="true">05</span><div><p class="ed-kicker">Owner + runner</p><h3>Resolve what needs you.</h3><p>The factory can continue unrelated work while a task waits for your decision.</p><p class="ed-evidence">T-107 remains held in this snapshot. No approval or merge happens in the public demo.</p><a class="ed-link" href="/demo/">Open the owner inbox<span aria-hidden="true">↗</span></a></div></li></ol>
       </div>
       <nav class="ed-nexts wrap" aria-label="Related pages" data-reveal>
         <a class="ed-next" href="/guides/watch/"><span class="ed-kicker">Next guide</span><strong>Monitor work in progress</strong><span class="ed-next-desc">Find blocked work, capacity and costs.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
-        <a class="ed-next" href="/factories/what/"><span class="ed-kicker">Factory model</span><strong>How Hivemill works</strong><span class="ed-next-desc">The three roles and the runner that replaced this chain.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+        <a class="ed-next" href="/factories/what/"><span class="ed-kicker">Factory model</span><strong>How Hivemill works</strong><span class="ed-next-desc">The AI roles, Herdr sessions and deterministic workflow.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
       </nav>
     </main>
     <footer class="site">

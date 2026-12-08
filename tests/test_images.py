@@ -158,6 +158,17 @@ class TestImages(unittest.TestCase):
                                          (int(a["width"]), int(a["height"])),
                                          f"{page.relative_to(ROOT)}: {ref} does not match its width/height attributes")
 
+    def test_current_console_images_use_release_provenance(self):
+        pin = json.loads((ROOT / 'demo/source.json').read_text())['sha']
+        for entry in json.loads((IMG / 'SOURCES.json').read_text()):
+            if '-current-' in entry['file'] or entry['file'].startswith('tasks-'):
+                self.assertEqual(entry['source_sha'], pin)
+                self.assertTrue(entry['source_path'].startswith('go/internal/hm/assets/obs/'))
+                self.assertTrue(entry['capture_path'].startswith('assets/brand/captures/native-v060/'))
+                import hashlib
+                self.assertEqual(hashlib.sha256((ROOT / entry['capture_path']).read_bytes()).hexdigest(), entry['source_sha256'])
+                self.assertEqual(entry['width'], 1920 if '-2x.' in entry['file'] else 960)
+
     def test_old_single_file_images_are_gone(self):
         for name in ("agents-light.png", "goals-light.png", "goal-light.png", "home-light.png",
                      "tasks-light.png", "panel-factory.png"):

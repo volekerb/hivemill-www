@@ -26,7 +26,7 @@ Open `http://127.0.0.1:18440/`. Re-run the build after editing source files. The
 - `/work-with-me/`: a scoped implementation and pilot path.
 - `/film/`: a silent, approximately 30-second product film with seekable chapters. The full film plays on request.
 
-The central message is “Every merged PR proven against its spec, at a known cost.” Hivemill is a self-hosted runner for Claude Code with three AI roles (planner, task session, judge); a deterministic Go runner does the gating, merging, budgets and recovery. Sessions run on the customer’s machine; Claude Code still uses its model provider. Monitoring distinguishes usage caps and budgets from estimated monetary cost. The interactive product demo and worked goal example preserve the legacy pipeline (a chain of chat agents) and label it explicitly. The homepage screenshots and film show the current native console. The catalog lists the runner’s roles and marks the legacy roles. The three business stories are examples, not customer case studies.
+Hivemill is an open-source, self-hosted AI software factory built on [Herdr](https://herdr.dev), powered by Claude Code. The planner, task agents and judge do the AI work; a deterministic Go runner handles scheduling, checks, budgets, recovery and merging. The demo and responsive console screenshots come from the v0.6.0 Go console, with fictional data. Cost estimates are not invoices. Historical Herdr desktop panels remain reference material; the monitoring guide labels them explicitly.
 
 The `site` workflow builds and tests every pull request. Only a push or manual workflow run on `main` deploys `build/site` to https://hivemill.dev/. Pull requests and scheduled checks never deploy.
 
@@ -41,13 +41,11 @@ GitHub Pages uses **GitHub Actions** as its deployment source, with the existing
 
 ## Refresh the demo
 
-`demo/source.json` is the source of truth for the demo renderer commit, seed time, render time, timezone, fictional machine, and existing URL contract. It is intentionally independent of the catalog’s source pin. The current contract covers all 800 existing demo URLs, including timestamp-based resource pagination.
+`demo/source.json` pins the released Go renderer independently of the catalog source. The build compiles an isolated test server using the release’s own console screenshot fixtures and production handlers, then exports its native HTML. No caller credentials or live factory configuration are inherited, and the server is stopped after export. Go's version is read from the pinned source module.
 
-`tools/build_site.py` copies only public files into a fresh staging directory and calls `tools/export_demo.py`. The exporter seeds a temporary factory home and runs only its read-only loopback server. It inherits no caller credentials or live factory settings. A build-only child freezes the sample’s clock, initializes token data before serving, and uses fictional machine telemetry so CI does not change the scenario. It stops the server and removes the temporary factory when finished. No database or factory process is deployed.
+The static demo supports navigation, selected single filters, disclosures, and local light/dark themes. Custom form submissions, owner actions, API links and fictional PR destinations are unavailable; the page says so. Old primary resources, tokens, agents and throughput URLs open their current equivalents. Deep URLs from the retired 800-page Python demo are not retained.
 
-The exported HTML, shared product assets, and `demo/manifest.json` exist only under ignored `build/site/demo/` and in the deployment artifact. Do not edit or commit them. CSS font paths remain relative to `/demo/static/`; theme preferences remain isolated from a live factory. Navigation, filters, details, disclosures, and themes use the same product UI as before.
-
-To update the product demo, review a new factory commit, update `demo/source.json`, check out that commit, and rebuild. A changed route contract deliberately fails the build: review removed/added URLs and preserve compatibility before updating its count and SHA-256 (computed from `json.dumps(routes, sort_keys=True)`). Keep the seed and renderer clocks aligned so time-windowed charts remain populated. To export only the demo, use `python3 tools/export_demo.py --factory PATH --out FRESH_DIRECTORY`.
+To update, review the release pin, rebuild, and validate every exported link plus the route count. Run `python3 tools/export_demo.py --factory PATH --out FRESH_DIRECTORY` to export independently. No database or running factory is deployed.
 
 ## Validation
 
@@ -66,7 +64,7 @@ python3 tools/site_metadata.py --check
 
 Catalog summaries belong in `catalog/overrides.json`; keep the pinned prompts and source instructions intact. Rebuild the catalog from its pinned source and render its pages after changing those summaries. The catalog renderer uses the same metadata helper as the editorial pages.
 
-The build rejects stale metadata, excludes catalog source templates from the public artifact, and generates `sitemap.xml` and `robots.txt` inside `build/site`. The sitemap includes only the intended marketing and reference pages. The fictional demo remains crawlable so search engines can read its `noindex` directive, and its 800 route variants are excluded from the sitemap. Search and training crawler access remain unchanged. No special AI crawler file, fabricated review markup or guaranteed search ranking is implied.
+The build rejects stale metadata, excludes catalog source templates from the public artifact, and generates `sitemap.xml` and `robots.txt` inside `build/site`. The sitemap includes only the intended marketing and reference pages. The fictional demo remains crawlable so search engines can read its `noindex` directive, and its demo route variants are excluded from the sitemap. Search and training crawler access remain unchanged. No special AI crawler file, fabricated review markup or guaranteed search ranking is implied.
 
 ## Existing foundation
 
@@ -74,7 +72,7 @@ The build rejects stale metadata, excludes catalog source templates from the pub
 - `assets/js/motion.js`: scroll reveals and the pipeline piece. Transform and opacity only. It does nothing under `prefers-reduced-motion: reduce`; every page is complete with JS off.
 - `assets/icons/icons.svg`: one stroke icon set (`currentColor`).
 - `assets/fonts/`: self-hosted Bricolage Grotesque and Instrument Sans (SIL OFL), `font-display: swap`, metric-matched fallbacks.
-- `assets/img/`: WebP and PNG derivatives of real Hivemill screenshots. Capture and rebuild: see `docs/screenshots.md`. `assets/img/SOURCES.json` records the source repo, commit, path and sha256 for every WebP and PNG file. `console-tour.gif` is a copy of `docs/images/obs-v2/console-tour.gif` from the Hivemill repository (fictional demo data); `console-tour-poster.gif` is its first frame.
-- Runtime remains native HTML/CSS/JavaScript with no framework bundle. The homepage console tour is a GIF of about 5 MB, fetched only after the page has loaded. With reduced motion, data saving or no JavaScript, its still frame of about 100 KB is shown instead; the visitor can stop or play the tour. The full film is not preloaded. Generated demo pages are fetched individually, never as a single payload.
+- `assets/img/`: WebP and PNG derivatives of real Hivemill screenshots. Capture and rebuild: see `docs/screenshots.md`. `assets/img/SOURCES.json` records the source repo, commit, path and sha256 for every WebP and PNG file. `console-tour-v060-1080p.gif` and `assets/media/console-tour-1080p.mp4` are 24-second 1920×1080 walkthroughs composed from the reviewed native demo captures; the poster is their first frame.
+- Runtime remains native HTML/CSS/JavaScript with no framework bundle. The homepage console tour is a GIF of about 5.2 MB, fetched only after the page has loaded. With reduced motion, data saving or no JavaScript, its still frame of under 200 KB is shown instead; the visitor can stop or play the tour. The full film is not preloaded. Generated demo pages are fetched individually, never as a single payload.
 - `assets/css/editorial.css`: shared guide, explainer and implementation-page layouts. All public pages use the same brand and navigation.
 - Product WebP derivatives use lossless compression, with the original PNG pixels retained. The homepage product showcase renders the actual interface, so text stays sharp at any screen density. Small Herdr panels retain their native capture resolution.

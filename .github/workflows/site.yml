@@ -53,6 +53,11 @@ jobs:
           path: .local/catalog-source
           persist-credentials: false
 
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: .local/demo-source/go/go.mod
+          cache-dependency-path: .local/demo-source/go/go.sum
+
       - name: Install build and test dependencies
         run: python3 -m pip install -r requirements-dev.txt
 

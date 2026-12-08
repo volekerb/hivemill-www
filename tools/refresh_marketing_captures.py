@@ -1,46 +1,35 @@
-"""Rebuild marketing views from committed full-page captures of the isolated demo.
-
-No UI is synthesized. A complete-width content region is cropped, then downsampled
-for the 1x variant. The source captures were taken through the connected browser.
-"""
+"""Build responsive console assets from reviewed 1920x1080 browser captures."""
+import argparse
 from pathlib import Path
 import hashlib
 import json
+import re
+import subprocess
 from PIL import Image
-
-ROOT = Path(__file__).resolve().parent.parent
-CAPTURES = ROOT / 'assets/brand/captures'
-IMG = ROOT / 'assets/img'
-VIEWS = ('agents', 'goals', 'home', 'goal')
-CROP = (240, 100, 1280, 740)
-
+ROOT=Path(__file__).resolve().parent.parent
+VIEWS={'home-current':'home','goals-current':'goals','goal-current':'goal','agents-current':'agents','tasks':'tasks'}
 def main():
-    entries = json.loads((IMG/'SOURCES.json').read_text())
-    sha = json.loads((ROOT/'demo/source.json').read_text())['sha']
-    for view in VIEWS:
-        for theme in ('light','dark'):
-            source = CAPTURES/f'{view}-{theme}.jpg'
-            data = source.read_bytes()
-            with Image.open(source) as original:
-                if original.width < CROP[2] or original.height < CROP[3]:
-                    raise ValueError(f'{source} does not cover the declared crop')
-                big = original.crop(CROP).convert('RGB')
-            for density, size in ((1,(520,320)),(2,(1040,640))):
-                im = big if density == 2 else big.resize(size,Image.Resampling.LANCZOS)
-                for ext in ('png','webp'):
-                    legacy=f'{view}-{theme}-{density}x.{ext}'
-                    filename=f'{view}-current-{theme}-{density}x.{ext}'
-                    im.save(IMG/filename,**({'lossless':True,'method':6} if ext=='webp' else {'optimize':True}))
-                    record=next(e for e in entries if e['file'] in (legacy,filename))
-                    record['file']=filename
-                    (IMG/legacy).unlink(missing_ok=True)
-                    record.update(width=size[0],height=size[1],source_sha=sha,
-                        source_path=f'assets/brand/captures/{source.name}; actual exported demo UI',
-                        source_sha256=hashlib.sha256(data).hexdigest(),
-                        crop='x=240,y=100,width=1040,height=640; full-width main content',
-                        capture_now='2026-11-18',kind='browser-capture',density=density)
-    (IMG/'SOURCES.json').write_text(json.dumps(entries,indent=1)+'\n')
-    print('Rebuilt 32 responsive assets from 8 real full-page captures.')
-
-if __name__ == '__main__':
-    main()
+ p=argparse.ArgumentParser();p.add_argument('--factory',type=Path,required=True);a=p.parse_args()
+ cfg=json.loads((ROOT/'demo/source.json').read_text())
+ if subprocess.check_output(['git','-C',str(a.factory),'rev-parse','HEAD'],text=True).strip()!=cfg['sha']:raise ValueError('Capture source must match release pin')
+ entries=json.loads((ROOT/'assets/img/SOURCES.json').read_text())
+ for e in entries:
+  view=next((v for v in VIEWS if e['file'].startswith(v+'-')),None)
+  if not view:continue
+  theme='dark' if '-dark-' in e['file'] else 'light';density=2 if '-2x.' in e['file'] else 1
+  rel=f'assets/brand/captures/native-v060/{VIEWS[view]}-{theme}.jpg';source=ROOT/rel;raw=source.read_bytes()
+  size=(960*density,540*density)
+  with Image.open(source) as im:
+   if im.size!=(1920,1080):raise ValueError('Full-HD source required')
+   output=im.convert('RGB') if density==2 else im.convert('RGB').resize(size,Image.Resampling.LANCZOS)
+   output.save(ROOT/'assets/img'/e['file'],**({'lossless':True,'method':6} if e['file'].endswith('.webp') else {'optimize':True}))
+  e.update(width=size[0],height=size[1],source_sha=cfg['sha'],source_path='go/internal/hm/assets/obs/; native console rendered by release screenshot fixtures',capture_path=rel,source_sha256=hashlib.sha256(raw).hexdigest(),crop='none; complete 1920x1080 viewport',capture_now='2026-12-08',kind='browser-capture',density=density)
+ (ROOT/'assets/img/SOURCES.json').write_text(json.dumps(entries,indent=1)+'\n')
+ for page in [ROOT/'index.html',*ROOT.glob('guides/*/index.html'),*ROOT.glob('factories/*/index.html')]:
+  s=page.read_text()
+  def dimensions(m):
+   block=m.group()
+   if any('/'+v+'-' in block for v in VIEWS):block=re.sub(r'width="\d+" height="\d+"','width="960" height="540"',block)
+   return block
+  page.write_text(re.sub(r'<picture>.*?</picture>',dimensions,s,flags=re.S))
+if __name__=='__main__':main()

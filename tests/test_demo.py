@@ -25,14 +25,14 @@ class Links(HTMLParser):
 
 class TestDemo(unittest.TestCase):
     def test_external_sources_cannot_enter_route_graph(self):
-        for ref in ('http://192.0.2.1:8765/', '//example.com/tasks', '/api/tasks.json', '/static/app.css'):
+        for ref in ('https://example.com/tasks', '//example.com/tasks', '/api/obs/now', '/settings/login', '/act/approve'):
             self.assertIsNone(export.canonical(ref))
-        self.assertEqual(export.canonical('/tasks?status=blocked&amp;org=claude'), '/tasks?org=claude&status=blocked')
+        self.assertEqual(export.canonical('/tasks?theme=dark&days=30'), '/tasks?days=30')
 
     def test_compound_filters_are_explicitly_bounded(self):
-        self.assertTrue(export.supported('/tasks?org=claude&status=blocked'))
-        self.assertFalse(export.supported('/tasks?goal=G-001&status=blocked'))
-        self.assertFalse(export.supported('/tokens?goal=G-001&model=example'))
+        self.assertTrue(export.supported('/tasks?status=held'))
+        self.assertFalse(export.supported('/tasks?a=1&b=2&c=3'))
+        self.assertFalse(export.supported('/tasks?from=2026-01-01'))
 
     def test_every_demo_link_and_asset_resolves_locally(self):
         pages = list((SITE / 'demo').glob('*.html'))
@@ -54,11 +54,9 @@ class TestDemo(unittest.TestCase):
         manifest = json.loads((demo / 'manifest.json').read_text())
         source = json.loads((ROOT / 'demo/source.json').read_text())
         self.assertEqual(manifest['sha'], source['sha'])
-        self.assertEqual(manifest['pages'], source['routes']['count'])
-        self.assertEqual(hashlib.sha256(json.dumps(manifest['routes'], sort_keys=True).encode()).hexdigest(),
-                         source['routes']['sha256'], 'existing demo URLs must remain compatible')
+        self.assertEqual(manifest['pages'] + len(manifest['aliases']), source['routes']['count'])
         self.assertEqual(manifest['pages'], len(manifest['routes']))
-        self.assertEqual(set(manifest['routes'].values()), {p.name for p in demo.glob('*.html')})
+        self.assertEqual(set(manifest['routes'].values()) | set(manifest['aliases']), {p.name for p in demo.glob('*.html')})
         for route, name in manifest['routes'].items():
             raw = (demo / name).read_text()
             self.assertIn('Fictional data · No agents running', raw)
@@ -79,20 +77,23 @@ class TestDemo(unittest.TestCase):
                 self.assertFalse(url.scheme or url.netloc, f'{css.name}: external asset {ref}')
                 path = SITE / url.path.lstrip('/') if url.path.startswith('/') else css.parent / url.path
                 self.assertTrue(path.is_file(), f'{css.name}: missing stylesheet asset {ref}')
-        self.assertGreaterEqual(len(refs), 4, 'expected the four self-hosted font faces')
+        self.assertGreaterEqual(len(refs), 3, 'expected the native self-hosted font faces')
 
     def test_demo_theme_preferences_are_isolated(self):
-        theme = (SITE / 'demo/static/theme.js').read_text()
-        self.assertIn('"hivemill-demo-theme"', theme)
-        self.assertIn('"hivemill-demo-keep"', theme)
-        self.assertNotIn('"factory-theme"', theme)
-        self.assertNotIn('"factory-keep"', theme)
+        theme = (SITE / 'demo/static/theme-v060.js').read_text()
+        self.assertIn('hivemill-demo-theme', theme)
+        self.assertNotIn('factory-theme', theme)
 
-    def test_demo_capacity_does_not_depend_on_the_build_machine(self):
-        machine = json.loads((ROOT / 'demo/source.json').read_text())['machine']
-        label = f'{machine["load"][0]:.1f} / {machine["cpus"]} CPUs'
-        for name in ('index.html', 'resources.html'):
-            self.assertIn(label, (SITE / 'demo' / name).read_text())
+    def test_current_renderer_and_read_only_controls(self):
+        home = (SITE / 'demo/index.html').read_text()
+        self.assertIn('Home</h1>', home)
+        self.assertNotIn('Claude org', home)
+        self.assertNotIn('Running director', home)
+        for page in (SITE / 'demo').glob('*.html'):
+            raw = page.read_text()
+            self.assertNotRegex(raw, r'<form\b|fetch\(|EventSource')
+            self.assertNotIn('/act/', raw)
+        self.assertIn('Session slots', (SITE / 'demo/machines.html').read_text())
 
     def test_artifact_contains_public_pages_without_source_or_factory_data(self):
         self.assertTrue((SITE / '.nojekyll').is_file())
