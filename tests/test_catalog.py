@@ -1,6 +1,7 @@
 """Tests for tools/catalog.py, run as a subprocess against tests/fixtures/hivemill-mini."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -136,12 +137,21 @@ class CatalogTest(unittest.TestCase):
             old = dict(before[rid], snippets=None)
             self.assertEqual(dict(self.item(data, rid), snippets=None), old)
 
-    def test_lane_role_name_clash_with_top_level_role_fails(self):
-        self.write(os.path.join(self.src, "roles", "hivemill", "alpha.md"), "# Role: x\n\nClash.\n")
+    def test_lane_role_name_clash_keeps_id_and_legacy_role_moves_aside(self):
+        self.write(os.path.join(self.src, "roles", "hivemill", "alpha.md"), "# Role: x\n\nThe lane alpha.\n")
         self.commit()
-        r = tool("build", "--src", self.src, "--out", self.out, "--overrides", self.ov)
-        self.assertEqual(r.returncode, 1)
-        self.assertIn("roles/hivemill/alpha.md", r.stderr)
+        data = self.build()
+        lane, legacy = self.item(data, "role:alpha"), self.item(data, "role:alpha-legacy")
+        self.assertEqual((lane["path"], lane.get("status")), ("roles/hivemill/alpha.md", None))
+        self.assertEqual((legacy["path"], legacy["status"], legacy["name"]), ("roles/alpha.md", "legacy", "alpha"))
+
+    def test_top_level_roles_are_legacy_and_lane_roles_are_not(self):
+        self.write(os.path.join(self.src, "roles", "hivemill", "solo.md"), "# Role: solo\n\nRuns on the runner.\n")
+        self.commit()
+        data = self.build()
+        self.assertEqual(self.item(data, "role:alpha")["status"], "legacy")
+        self.assertEqual(self.item(data, "role:beta")["status"], "legacy")
+        self.assertNotIn("status", self.item(data, "role:solo"))
 
     def test_lane_role_edge_cases(self):
         lane = os.path.join(self.src, "roles", "hivemill")
@@ -370,7 +380,7 @@ class CatalogTest(unittest.TestCase):
         self.assertIn('Copy full file', page)
         self.assertIn('does the first thing', page)
         self.assertIn('curl -fsSLO', page)
-        self.assertIn('<title>Alpha agent role | Hivemill</title>', page)
+        self.assertIn('<title>Alpha legacy agent role | Hivemill</title>', page)
         self.assertIn('rel="canonical" href="https://hivemill.dev/catalog/role-alpha/"', page)
 
     def test_check_fails_when_a_page_drifts_and_passes_when_fresh(self):
@@ -404,6 +414,38 @@ class CatalogTest(unittest.TestCase):
         self.assertNotIn("skill:hivemill/ios-testflight-release", [i["id"] for i in data["items"]])
         self.assertIn("skill:hivemill/setup", [i["id"] for i in data["items"]])
 
+    def test_web_skill_is_excluded(self):
+        self.write(os.path.join(self.src, "plugins", "hivemill", "skills", "web", "SKILL.md"),
+                   "---\nname: web\ndescription: File a web goal.\n---\n\n# Web\n")
+        self.commit()
+        self.assertNotIn("skill:hivemill/web", [i["id"] for i in self.build()["items"]])
+
+    def test_legacy_roles_render_a_badge_and_notice(self):
+        self.write(os.path.join(self.src, "roles", "hivemill", "solo.md"), "# Role: solo\n\nRuns on the runner.\n")
+        self.commit()
+        self.assertEqual(self.render_site().returncode, 0)
+        index = self.page("index.html")
+        legacy = self.page("role-alpha/index.html")
+        current = self.page("role-solo/index.html")
+        self.assertIn('<span class="catalog-status">Legacy</span>', legacy)
+        self.assertIn('id="legacy"', legacy)
+        self.assertNotIn('catalog-status', current)
+        self.assertNotIn('id="legacy"', current)
+        self.assertEqual(index.count('<span class="catalog-status">Legacy</span>'), 2)
+
+    def test_published_catalog_names_no_removed_command(self):
+        catalog = os.path.join(os.path.dirname(HERE), "catalog")
+        removed = re.compile(r"factory (spawn|tick|verdict|msg) ")
+        checked = 0
+        for root, _, names in os.walk(catalog):
+            for name in names:
+                if name.endswith((".html", ".json")):
+                    with open(os.path.join(root, name), encoding="utf-8") as fh:
+                        match = removed.search(fh.read())
+                    self.assertIsNone(match, os.path.join(root, name))
+                    checked += 1
+        self.assertGreater(checked, 1)
+
     def test_hm_clean_is_coming_soon_only_while_pieces_are_missing(self):
         adr = os.path.join(self.src, "docs", "adr", "0008-resource-hygiene.md")
         self.write(adr, "# ADR 0008: Resource hygiene (hm-clean)\n\nStatus: accepted\n")
@@ -431,14 +473,22 @@ class CatalogTest(unittest.TestCase):
 
     def test_rendered_pages_pass_the_public_text_guard(self):
         source = os.environ.get("HIVEMILL_SOURCE", os.path.join(os.path.expanduser("~"), "factory"))
-        guard = os.path.join(source, "ci", "public_text_guard.py")
-        if not os.path.isfile(guard):
+        guard = [sys.executable, os.path.join(source, "ci", "public_text_guard.py")]
+        go_cmd = os.path.join(source, "go", "cmd", "ci-public-text-guard")
+        if not os.path.isfile(guard[1]) and os.path.isdir(go_cmd):
+            # hivemill replaced the Python guard with this Go command; same arguments.
+            if shutil.which("go") is None:
+                self.fail("go is needed to build the public-text guard from HIVEMILL_SOURCE")
+            guard = [os.path.join(self.tmp, "ci-public-text-guard")]
+            subprocess.run(["go", "build", "-o", guard[0], "./cmd/ci-public-text-guard"],
+                           cwd=os.path.join(source, "go"), check=True, capture_output=True)
+        elif not os.path.isfile(guard[1]):
             if "HIVEMILL_SOURCE" in os.environ:
-                self.fail("HIVEMILL_SOURCE must contain ci/public_text_guard.py")
+                self.fail("HIVEMILL_SOURCE must contain the public-text guard")
             self.skipTest("set HIVEMILL_SOURCE to run the public-text guard locally")
         self.render_site()
         for rel in ("index.html", "role-alpha/index.html"):
-            r = subprocess.run([sys.executable, guard, "--no-terms", "text", os.path.join(self.site, rel)],
+            r = subprocess.run(guard + ["--no-terms", "text", os.path.join(self.site, rel)],
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, rel + r.stdout + r.stderr)
 

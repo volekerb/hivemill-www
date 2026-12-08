@@ -25,6 +25,11 @@
   },
   "role:boss": {
     "icon": "boss",
+    "summary": "The owner’s single chat contact: records the owner’s decisions and hands new work to the planner.",
+    "use_when": "Talk to the factory in one chat while the runner, planner and task sessions do the work."
+  },
+  "role:boss-legacy": {
+    "icon": "boss",
     "summary": "Legacy pipeline (paused): was the owner’s chat contact that turned requests into goals. The runner’s planner and owner queue replace it.",
     "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
   },
@@ -125,11 +130,6 @@
     "summary": "Guide Claude Code through installing the legacy pipeline.",
     "use_when": "Set up the legacy pipeline with the installer. For the runner, follow the installation guide.",
     "requirements": "A fresh Debian or Ubuntu host and a logged-in Claude Code. The installer guide documents the remaining dependencies."
-  },
-  "skill:hivemill/web": {
-    "icon": "ask",
-    "summary": "Legacy pipeline (paused): file a web delivery goal from one sentence.",
-    "use_when": "Send a change through the legacy pipeline’s review, QA and merge decision."
   },
   "skill:hm-clean": {
     "icon": "clean",
