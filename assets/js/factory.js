@@ -163,3 +163,16 @@ if(inspectableFigures.length && typeof HTMLDialogElement!=='undefined') {
   figure.append(control);
  });
 }
+
+// Picture sources follow the explicit site theme as well as the OS preference.
+const darkPictureSources=[...document.querySelectorAll('picture source[media*="prefers-color-scheme: dark"]')];
+const syncPictureTheme=()=>{
+ const theme=document.documentElement.dataset.theme;
+ const dark=theme==='dark'||(!theme&&matchMedia('(prefers-color-scheme: dark)').matches);
+ darkPictureSources.forEach(source=>{source.media=dark?'all':'not all';});
+};
+if(darkPictureSources.length){
+ syncPictureTheme();
+ new MutationObserver(syncPictureTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncPictureTheme);
+}

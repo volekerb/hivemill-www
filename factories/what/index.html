@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/assets/css/factory.css?v=2026111807">
     <link rel="stylesheet" href="/assets/css/editorial.css?v=2026111807">
     <script type="module" src="/assets/js/motion.js"></script>
-    <script type="module" src="/assets/js/factory.js?v=2026111807"></script>
+    <script type="module" src="/assets/js/factory.js?v=2026120802"></script>
     <script type="module" src="/assets/js/editorial.js?v=2026112501"></script>
 <!-- Generated search metadata: tools/site_metadata.py -->
 <link rel="canonical" href="https://hivemill.dev/factories/what/">
@@ -48,14 +48,14 @@
     </header>
     <main id="main">
       <section class="wrap ed-product-intro">
-        <div class="ed-title"><p class="ed-kicker">How it works</p><h1>Your spec.<br>A runner on your machine.</h1></div>
-        <div><p class="ed-lead">Hivemill is an open-source, self-hosted runner for Claude Code. Three AI roles do the judgement. A deterministic Go runner does the rest.</p><a class="ed-link" href="#the-line">Follow the workflow<span aria-hidden="true">↓</span></a></div>
+        <div class="ed-title"><p class="ed-kicker">How it works</p><h1>Your AI factory.<br>On your infrastructure.</h1></div>
+        <div><p class="ed-lead">Hivemill is an open-source, self-hosted AI software factory built on <a href="https://herdr.dev">Herdr</a>, powered by Claude Code. A planner turns goals into tasks, task agents implement them, and a separate judge reviews the work. A deterministic Go runner manages the workflow from queue to merge.</p><a class="ed-link" href="#the-line">Follow the workflow<span aria-hidden="true">↓</span></a></div>
       </section>
       <section class="wrap ed-deployment" aria-labelledby="deployment-title" id="hosting">
         <h2 id="deployment-title">What runs where?</h2>
         <ol class="ed-architecture">
           <li><p class="ed-kicker">You</p><h3>Write the spec.</h3><p>Name each criterion’s proof, answer the planner’s questions and read the morning digest.</p></li>
-          <li class="ed-architecture-host"><p class="ed-kicker">Your laptop, homelab or server</p><h3>The runner runs here.</h3><p>Claude Code sessions, task clones and the SQLite work record stay on your machine.</p></li>
+          <li class="ed-architecture-host"><p class="ed-kicker">Your laptop, homelab or server</p><h3>The runner runs here.</h3><p>Herdr hosts the Claude Code sessions in persistent terminals. Task clones and the SQLite work record stay on your machine.</p></li>
           <li><p class="ed-kicker">Connected services</p><h3>Models and GitHub.</h3><p>Claude Code connects to its model provider. GitHub holds pull requests and CI checks.</p></li>
         </ol>
         <p class="ed-note">On an always-on box, your laptop can close. On a laptop, runs pause while it sleeps and resume on wake. Work also waits for your decisions, budgets and usage caps. Self-hosting the runner does not mean the models run locally.</p>
@@ -70,13 +70,13 @@
         </ol>
       </section>
       <section class="ed-ledger"><div class="wrap ed-proof-pair">
-        <div><p class="ed-kicker">The work record</p><h2>Inspect the evidence.</h2><p>Each run records its gate results, re-run proofs, verdicts and session costs. <code>hivemill report</code> prints them per task. The web dashboard shown here belongs to the legacy pipeline.</p><a class="ed-link" href="/demo/goals.html">Browse demo goals<span aria-hidden="true">↗</span></a></div>
+        <div><p class="ed-kicker">The work record</p><h2>Inspect the evidence.</h2><p>Each run records its gate results, re-run proofs, verdicts and session costs. <code>hivemill report</code> prints them per task. The console shown here is the v0.6.0 Go interface with fictional data.</p><a class="ed-link" href="/demo/goals.html">Browse demo goals<span aria-hidden="true">↗</span></a></div>
         <figure class="ed-shot">
             <picture>
-              <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../../assets/img/goals-current-dark-1x.webp 1x, ../../assets/img/goals-current-dark-2x.webp 2x" width="520" height="320">
-              <source media="(prefers-color-scheme: dark)" type="image/png" srcset="../../assets/img/goals-current-dark-1x.png 1x, ../../assets/img/goals-current-dark-2x.png 2x" width="520" height="320">
-              <source type="image/webp" srcset="../../assets/img/goals-current-light-1x.webp 1x, ../../assets/img/goals-current-light-2x.webp 2x" width="520" height="320">
-              <img src="../../assets/img/goals-current-light-1x.png" srcset="../../assets/img/goals-current-light-1x.png 1x, ../../assets/img/goals-current-light-2x.png 2x" width="520" height="320" alt="Goals and progress in the Hivemill web UI" loading="lazy" decoding="async">
+              <source media="(prefers-color-scheme: dark)" type="image/webp" srcset="../../assets/img/goals-current-v060-dark-1x.webp 1x, ../../assets/img/goals-current-v060-dark-2x.webp 2x" width="960" height="540">
+              <source media="(prefers-color-scheme: dark)" type="image/png" srcset="../../assets/img/goals-current-v060-dark-1x.png 1x, ../../assets/img/goals-current-v060-dark-2x.png 2x" width="960" height="540">
+              <source type="image/webp" srcset="../../assets/img/goals-current-v060-light-1x.webp 1x, ../../assets/img/goals-current-v060-light-2x.webp 2x" width="960" height="540">
+              <img src="../../assets/img/goals-current-v060-light-1x.png" srcset="../../assets/img/goals-current-v060-light-1x.png 1x, ../../assets/img/goals-current-v060-light-2x.png 2x" width="960" height="540" alt="Goals and progress in the Hivemill web UI" loading="lazy" decoding="async">
             </picture>
             <figcaption>Goals register · Fictional demo data.</figcaption>
           </figure>

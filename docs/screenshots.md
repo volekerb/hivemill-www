@@ -1,30 +1,11 @@
 # Product screenshots
 
-Every screenshot on the site is captured from the Hivemill demo seed (fixed clock, no live data) with headless Chrome at device scale factor 2, cropped to the meaningful region, in light and dark.
-
-## Reproduce
+Current web console screenshots are captured through the browser at 1920×1080 from the release-pinned native demo. Rebuild with:
 
 ```
-git clone https://github.com/volekerb/hivemill /tmp/hivemill
-python3 tools/capture.py --hivemill /tmp/hivemill --browser /path/to/chrome-headless-shell --out build/capture
-pip install -r requirements-dev.txt
-python3 tools/images.py --capture build/capture --src-dir /tmp/hivemill
+python3 tools/refresh_marketing_captures.py --factory /path/to/clean/release-checkout
 ```
 
-`capture.py` checks out nothing: it verifies the clone is at the pinned SHA, starts the demo server, and writes `<view>-<theme>.png` plus `capture.json`. `images.py` produces the 1x/2x webp and png files in `assets/img/` and rewrites `assets/img/SOURCES.json` (source repo, SHA, path, sha256, crop, size).
+The source images are real console captures with fictional fixture data. Full-HD browser originals are in `assets/brand/captures/native-v060/`. The builder retains the complete viewport: 2x is 1920×1080 and 1x is downsampled to 960×540. It emits PNG and lossless WebP. It records the renderer source, release commit, capture path, byte hash and dimensions in `assets/img/SOURCES.json`. It never uses the retired Python demo captures. The source checkout must match the release pin.
 
-## Frame and markup
-
-Pages use `<picture>` with `prefers-color-scheme` sources, explicit width/height, and `srcset` 1x/2x. The frame is the `.fig--shot` class in `assets/css/v2.css`.
-
-## Herdr panel
-
-The Herdr app panel is a real capture at its native 1x size (one theme). It is never upscaled or mocked. A true 2x needs a retina capture.
-
-`python3 -m unittest discover -s tests -p test_images.py` checks that every picture is complete and every file is registered.
-
-## Marketing presentation
-
-WebP derivatives now use lossless compression from the registered PNG originals so small UI text is not softened by another compression pass. On the homepage, the main product showcase embeds the real static demo interface with view selection and opt-in interaction; the screenshot is its no-JavaScript fallback. Product figures can be inspected at their original density. No labels, numbers or controls are synthesized.
-
-The four refreshed overview, agent, goal-list and goal-detail views use complete-width main-content captures from the exported demo at the commit in `demo/manifest.json`. Rebuild their 520×320 / 1040×640 variants with `python3 tools/refresh_marketing_captures.py`. The original full-page captures are committed in `assets/brand/captures/`; provenance and crop bounds are recorded per asset. Run this after the legacy image builder to retain the refreshed views.
+The 24-second social and website tour is composed from these full-HD captures, with six chapter captions, crossfades and explicit fictional-data attribution. MP4 is H.264 at 30 fps; GIF is 8 fps. No interface values or controls are drawn into the screenshots. Historical Herdr desktop panels remain catalog references and are labeled as such. Product figures support light/dark appearance and full-density inspection.
