@@ -25,38 +25,43 @@
   },
   "role:boss": {
     "icon": "boss",
-    "summary": "Legacy pipeline (paused): was the owner’s chat contact that turned requests into goals. The runner’s planner and owner queue replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "The owner’s single chat contact: records the owner’s decisions and hands new work to the planner.",
+    "use_when": "Talk to the factory in one chat while the runner, planner and task sessions do the work."
+  },
+  "role:boss-legacy": {
+    "icon": "boss",
+    "summary": "Legacy, unsupported: was the owner’s chat contact that turned requests into goals. The runner’s planner and owner queue replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:cleaner": {
     "icon": "cleaner",
-    "summary": "Legacy pipeline (paused): kept workspaces tidy through scoped housekeeping tasks.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: kept workspaces tidy through scoped housekeeping tasks.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:coder": {
     "icon": "coder",
-    "summary": "Legacy pipeline (paused): implemented a task and opened a pull request for separate review. The runner’s task session replaces it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: implemented a task and opened a pull request for separate review. The runner’s task session replaces it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:director": {
     "icon": "director",
-    "summary": "Legacy pipeline (paused): staffed teams and assigned goals to leads. Projects and the planner replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: staffed teams and assigned goals to leads. Projects and the planner replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:evaluator": {
     "icon": "evaluator",
-    "summary": "Legacy pipeline (paused): ran an evaluation task inside a controlled sandbox.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: ran an evaluation task inside a controlled sandbox.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:judge": {
     "icon": "merge",
-    "summary": "Legacy pipeline (paused): merged on passing reviewer and QA verdicts. The runner’s task judge and mechanical merge replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: merged on passing reviewer and QA verdicts. The runner’s task judge and mechanical merge replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:lead": {
     "icon": "team",
-    "summary": "Legacy pipeline (paused): planned the tasks of one goal and coordinated its team. The planner replaces it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: planned the tasks of one goal and coordinated its team. The planner replaces it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:planner": {
     "icon": "ask",
@@ -65,38 +70,38 @@
   },
   "role:pm": {
     "icon": "ask",
-    "summary": "Legacy pipeline (paused): turned a request into requirements and acceptance criteria. The planner and the spec gate replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: turned a request into requirements and acceptance criteria. The planner and the spec gate replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:qa": {
     "icon": "qa",
-    "summary": "Legacy pipeline (paused): tested a change against its acceptance criteria. The runner’s proof re-runs replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: tested a change against its acceptance criteria. The runner’s proof re-runs replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:researcher": {
     "icon": "researcher",
-    "summary": "Legacy pipeline (paused): investigated one question and wrote a report. Research as a task kind is planned.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: investigated one question and wrote a report. Research as a task kind is planned.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:retro": {
     "icon": "retro",
-    "summary": "Legacy pipeline (paused): reviewed rejected work and proposed process changes.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: reviewed rejected work and proposed process changes.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:reviewer": {
     "icon": "review",
-    "summary": "Legacy pipeline (paused): reviewed a pull request and recorded findings. /code-review in the task session and the judge replace it.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: reviewed a pull request and recorded findings. /code-review in the task session and the judge replace it.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:scout": {
     "icon": "scout",
-    "summary": "Legacy pipeline (paused): assessed candidate skills through read-only research.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: assessed candidate skills through read-only research.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:staff-engineer": {
     "icon": "staff",
-    "summary": "Legacy pipeline (paused): gave technical advice on one engineering decision.",
-    "use_when": "Read it as a reference for the legacy pipeline, which is paused and kept as the rollback. New work runs on the Hivemill runner."
+    "summary": "Legacy, unsupported: gave technical advice on one engineering decision.",
+    "use_when": "Read it as a reference for the old chat-agent pipeline, which is unsupported. New work runs on the Hivemill runner."
   },
   "role:task": {
     "icon": "coder",
@@ -125,11 +130,6 @@
     "summary": "Guide Claude Code through installing the legacy pipeline.",
     "use_when": "Set up the legacy pipeline with the installer. For the runner, follow the installation guide.",
     "requirements": "A fresh Debian or Ubuntu host and a logged-in Claude Code. The installer guide documents the remaining dependencies."
-  },
-  "skill:hivemill/web": {
-    "icon": "ask",
-    "summary": "Legacy pipeline (paused): file a web delivery goal from one sentence.",
-    "use_when": "Send a change through the legacy pipeline’s review, QA and merge decision."
   },
   "skill:hm-clean": {
     "icon": "clean",

@@ -7,7 +7,7 @@ a pinned commit. Nothing outside the checkout is read; the only network use is
 
 Subcommands
   build           --src CHECKOUT [--out catalog/catalog.json] [--overrides FILE]
-  check           --src CHECKOUT [--catalog FILE] [--overrides FILE] [--skip-pages]
+  check           --src CHECKOUT [--catalog FILE] [--overrides FILE] [--skip-pages] [--content-only]
                   also fails when catalog/index.html or a detail page differs from a fresh render
   verify-snippets --src CHECKOUT [--catalog FILE] [--network]
   render          --in catalog/catalog.json --out catalog/index.html
@@ -35,8 +35,11 @@ JSON schema (schemaVersion 1; consumed by the `render` subcommand)
   role extra:   skills  [{"name", "purpose"}] from roles/plugins/<name>/*/skills/*/SKILL.md
                 permissions {"allow": [str], "deny": [str]} from roles/settings/<name>.json.in (when present)
                 Option B lane roles come from roles/hivemill/<name>.md (purpose: first sentence of
-                the first paragraph) with permissions from roles/hivemill/<name>.json.in (else roles/settings/<name>.json.in);
+                the first paragraph) with permissions from roles/hivemill/<name>.json.in (else roles/settings/<name>.json.in, and
+                skills from roles/plugins/<name>, only when no legacy role has the same name);
                 _*.md and README.md there are not roles
+                Legacy chat-agent roles (roles/<name>.md) carry "status": "legacy"; one whose name a lane
+                role also uses gets the id "role:<name>-legacy", and the lane role keeps "role:<name>"
   planned item  {"status": "soon", "present": [path], "absent": [path]}: named by an ADR in the
                 checkout but not shipped; lists which of its paths exist and which do not
   skill extra:  plugin (str, plugin.json name), bins [str] (files in the plugin's bin/)
@@ -58,8 +61,9 @@ from site_metadata import apply_metadata
 REPO = "volekerb/hivemill"
 SCHEMA_VERSION = 1
 OVERRIDE_KEYS = ("icon", "media", "summary", "use_when", "requirements")
-# Items that exist in hivemill but are not factory pieces to share (owner decision, M40888).
-EXCLUDED_IDS = frozenset({"skill:hivemill/ios-testflight-release"})
+# Items that exist in hivemill but are not factory pieces to share (owner decision, M40888), and
+# skills whose instructions still hand off through a removed command (web: `factory msg director`).
+EXCLUDED_IDS = frozenset({"skill:hivemill/ios-testflight-release", "skill:hivemill/web"})
 # Pieces an ADR names that may not be on main yet: id, name, ADR, paths of the finished piece.
 # Listed as "soon" only while a path of the finished piece is absent from the checkout.
 PLANNED = [{"id": "skill:hm-clean", "name": "hm-clean", "doc": "docs/adr/0008-resource-hygiene.md",
@@ -79,6 +83,10 @@ class CatalogError(Exception):
 
 class UsageError(Exception):
     """Bad input from the caller (exit 2)."""
+
+
+class UnknownOverride(UsageError):
+    """overrides.json names an item the source does not have."""
 
 
 # ---------------------------------------------------------------- helpers
@@ -202,8 +210,12 @@ def lane_purpose(src, rel):
     return first_sentence(strip_links(" ".join(para)))
 
 
-def role_permissions(src, name, rel=None):
-    rel = rel if rel and os.path.isfile(os.path.join(src, rel)) else "roles/settings/%s.json.in" % name
+def role_permissions(src, name, rel=None, fallback=True):
+    """Permissions from rel, else roles/settings/<name>.json.in when fallback allows it."""
+    if not (rel and os.path.isfile(os.path.join(src, rel))):
+        if not fallback:
+            return None
+        rel = "roles/settings/%s.json.in" % name
     if not os.path.isfile(os.path.join(src, rel)):
         return None
     perms = read_json(src, rel).get("permissions", {})
@@ -212,25 +224,35 @@ def role_permissions(src, name, rel=None):
 
 
 def role_sources(src):
-    """(name, prompt path, purpose function, settings path) for every role prompt."""
+    """(id, name, prompt path, purpose function, settings path, legacy) for every role prompt."""
+    lane = [f[:-3] for f in files(src, "roles/hivemill")
+            if f.endswith(".md") and not f.startswith("_") and f.lower() != "readme.md"]
+    # Legacy chat-agent roles: unsupported, kept for reference (hivemill docs/roles.md).
     for fname in files(src, "roles"):
         if fname.endswith(".md") and fname != "_common.md":
-            yield fname[:-3], "roles/" + fname, role_purpose, None
+            name = fname[:-3]
+            item_id = "role:%s-legacy" % name if name in lane else "role:" + name
+            yield item_id, name, "roles/" + fname, role_purpose, None, True
     # Option B lane: roles/hivemill/<name>.md with settings roles/hivemill/<name>.json.in.
-    for fname in files(src, "roles/hivemill"):
-        if fname.endswith(".md") and not fname.startswith("_") and fname.lower() != "readme.md":
-            yield fname[:-3], "roles/hivemill/" + fname, lane_purpose, "roles/hivemill/%s.json.in" % fname[:-3]
+    for name in lane:
+        yield ("role:" + name, name, "roles/hivemill/%s.md" % name, lane_purpose,
+               "roles/hivemill/%s.json.in" % name, False)
 
 
 def role_items(src, sha):
     items, seen = [], set()
-    for name, rel, purpose, settings in role_sources(src):
-        if name in seen:
-            raise CatalogError("%s: role name '%s' is already used by another prompt" % (rel, name))
-        seen.add(name)
+    sources = list(role_sources(src))
+    legacy_names = {name for _, name, _, _, _, legacy in sources if legacy}
+    for item_id, name, rel, purpose, settings, legacy in sources:
+        if item_id in seen:
+            raise CatalogError("%s: role id '%s' is already used by another prompt" % (rel, item_id))
+        seen.add(item_id)
         snippets = ["curl -fsSLO https://raw.githubusercontent.com/%s/%s/%s" % (REPO, sha, rel)]
         skills = []
-        for plugin in subdirs(src, "roles/plugins/" + name):
+        # roles/plugins/<name> and roles/settings/<name> belong to a legacy role of the
+        # same name when there is one, never to the lane role that shares its name.
+        own_assets = legacy or name not in legacy_names
+        for plugin in subdirs(src, "roles/plugins/" + name) if own_assets else []:
             snippets.append("git clone --depth 1 https://github.com/%s && claude --plugin-dir "
                             "hivemill/roles/plugins/%s/%s" % (REPO, name, plugin))
             sdir = "roles/plugins/%s/%s/skills" % (name, plugin)
@@ -239,10 +261,12 @@ def role_items(src, sha):
                 if os.path.isfile(os.path.join(src, srel)):
                     sname, spurpose = skill_meta(src, srel, sk)
                     skills.append({"name": sname, "purpose": spurpose})
-        item = {"id": "role:" + name, "kind": "role", "name": name,
+        item = {"id": item_id, "kind": "role", "name": name,
                 "purpose": purpose(src, rel), "snippets": snippets,
                 "path": rel, "file": read(src, rel), "skills": skills}
-        perms = role_permissions(src, name, settings)
+        if legacy:
+            item["status"] = "legacy"
+        perms = role_permissions(src, name, settings, own_assets)
         if perms:
             item["permissions"] = perms
         items.append(item)
@@ -364,7 +388,7 @@ def derive(src, sha, overrides):
     ids = {i["id"] for i in items}
     for item_id in overrides:
         if item_id not in ids:
-            raise UsageError("overrides names unknown item id '%s'" % item_id)
+            raise UnknownOverride("overrides names unknown item id '%s'" % item_id)
     for item in items:
         item.update({key: value for key, value in overrides.get(item["id"], {}).items() if key in ("icon", "media")})
     items.sort(key=lambda i: (i["kind"], i["name"], i["id"]))
@@ -395,12 +419,29 @@ def cmd_check(args):
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise UsageError("cannot read source.sha from %s: %s" % (args.catalog, exc))
     sha = head_sha(args.src)
-    if sha != pinned:
-        raise UsageError("checkout HEAD %s != catalog source.sha %s; check out the pinned sha"
-                         % (sha, pinned))
-    new_text = dump(derive(args.src, sha, load_overrides(args.overrides)))
+    if args.content_only:
+        # Drift against a newer checkout (hivemill main): derive under the pinned source so only
+        # a change in the items themselves counts, never the commit moving on.
+        overrides = load_overrides(args.overrides)
+        try:
+            data = derive(args.src, pinned, overrides)
+        except UnknownOverride as exc:
+            # An override for an item main no longer has is drift too, not a usage mistake.
+            print("catalog drift: %s at %s; run tools/catalog.py build and fix catalog/overrides.json"
+                  % (exc, sha[:12]))
+            return 1
+        data["source"] = json.loads(old_text)["source"]
+        new_text = dump(data)
+    else:
+        if sha != pinned:
+            raise UsageError("checkout HEAD %s != catalog source.sha %s; check out the pinned sha, or "
+                             "regenerate the catalog from this checkout with build and render" % (sha, pinned))
+        new_text = dump(derive(args.src, sha, load_overrides(args.overrides)))
     if new_text == old_text:
-        print("catalog matches %s at %s" % (args.src, sha[:12]))
+        if args.content_only:
+            print("catalog items match %s at %s (pinned %s)" % (args.src, sha[:12], pinned[:12]))
+        else:
+            print("catalog matches %s at %s" % (args.src, sha[:12]))
         if args.skip_pages:
             return 0
         problems = pages_drift(args)
@@ -467,7 +508,7 @@ def cmd_verify(args):
 
 # ---------------------------------------------------------------- render
 
-KINDS = [("role", "Roles", "roles", "Markdown instructions for individual agents. Planner, task and task judge run on the Hivemill runner; the others belong to the paused legacy pipeline."),
+KINDS = [("role", "Roles", "roles", "Markdown instructions for individual agents. Boss, planner, task and task judge run on the Hivemill runner; the roles marked Legacy are the old chat-agent roles, kept for reference and unsupported."),
          ("skill", "Skills", "skills", "Reusable workflows installed through the plugin that carries them."),
          ("plugin", "Plugins", "plugins", "Installable bundles of skills and helper commands."),
          ("dashboard", "Dashboard", "dashboard", "A desktop view of your factory.")]
@@ -570,6 +611,9 @@ def choosing_component(item, overrides):
                       "A Hivemill installation and the Herdr app for Mac. Apply the dashboard integration from your factory checkout."),
     }
     when, requires = defaults[item["kind"]]
+    if item.get("status") == "legacy":
+        when, requires = ("Read this role to understand or maintain a setup built on the old chat-agent pipeline.",
+                          "The old chat-agent pipeline. The runner does not use this role.")
     return ('<section class="component-section" id="use"><h2>When to use it</h2><p>%s</p>'
             '<h3>Requirements</h3><p>%s</p></section>' %
             (esc(overrides.get("use_when", when)), esc(overrides.get("requirements", requires))))
@@ -577,6 +621,8 @@ def choosing_component(item, overrides):
 
 def search_title(item):
     label = {"role": "agent role", "skill": "skill", "plugin": "plugin", "dashboard": "for Hivemill"}[item["kind"]]
+    if item.get("status") == "legacy":
+        label = "legacy " + label
     return display_name(item) + " " + label + " | Hivemill"
 
 
@@ -605,7 +651,9 @@ def install_panel(item):
     else:
         label = "Claude Code" if snippets[0].startswith("/plugin ") else "Terminal"
         groups = [(label, snippets)]
-    if item["kind"] == "role":
+    if item.get("status") == "legacy" and item["kind"] == "role":
+        direction = "This role is unsupported. Download the file only for reference or an old pipeline setup."
+    elif item["kind"] == "role":
         direction = "Download the role file and adapt its instructions for your agent."
     elif item["kind"] == "dashboard":
         direction = "From your Hivemill checkout, preview the changes before applying them."
@@ -624,7 +672,8 @@ def entry(item, ctx):
     icon = ctx["overrides"][item["id"]].get("icon", "catalog")
     keywords = [item["id"], item["path"], item.get("plugin", "")] + item.get("bins", [])
     keywords.extend(s["name"] for s in item.get("skills", []))
-    status = '<span class="catalog-status">Coming soon</span>' if item.get("status") == "soon" else ""
+    status = {"soon": '<span class="catalog-status">Coming soon</span>',
+              "legacy": '<span class="catalog-status">Legacy</span>'}.get(item.get("status"), "")
     return ('<article class="entry" id="%s" data-item-id="%s" data-kind="%s" data-search="%s">'
             '<a class="entry-link" href="%s/" aria-labelledby="%s-title" aria-describedby="%s-purpose">'
             '<span class="entry-emblem">%s</span><h3 id="%s-title">%s%s</h3>'
@@ -760,7 +809,9 @@ def combines(item, items):
     elif item["kind"] == "dashboard":
         ids = [i["id"] for i in items if i["kind"] == "plugin" and i["path"] == "plugins/hivemill"]
     elif item["kind"] == "role":
+        legacy = item.get("status") == "legacy"
         ids = [i["id"] for i in items if i["kind"] == "role" and i != item
+               and (i.get("status") == "legacy") == legacy
                and re.search(r"\b%s\b" % re.escape(i["name"]), item.get("file", ""), re.I)][:3]
     return [by_id[i] for i in ids if i in by_id]
 
@@ -777,15 +828,22 @@ def detail_page(item, items, ctx):
     out = ['<header class="component-hero wrap"><nav aria-label="Breadcrumb" class="component-crumb">'
            '<a href="../">Catalog</a><span aria-hidden="true">/</span><a href="../#%s">%s</a></nav>'
            % (anchor, KIND_LABEL[kind]),
-           '<div class="component-heading"><div><h1>%s</h1><p>%s</p></div>'
+           '<div class="component-heading"><div><h1>%s%s</h1><p>%s</p></div>'
            '<div class="component-mark" aria-hidden="true">%s</div></div></header>'
-           % (esc(display_name(item)), esc(description(item, ov)), icon),
+           % (esc(display_name(item)),
+              ' <span class="catalog-status">Legacy</span>' if item.get("status") == "legacy" else "",
+              esc(description(item, ov)), icon),
            '<div class="wrap component-layout"><div class="component-body">']
     if item.get("status") == "soon":
         out.append('<section class="component-section"><h2>Availability</h2><p><strong>Coming soon.</strong> '
                    'The implementation is in progress at this revision.</p><dl class="component-facts">'
                    '<dt>Present</dt><dd>%s</dd><dt>Still needed</dt><dd>%s</dd></dl></section>'
                    % (esc(", ".join(item["present"]) or "None"), esc(", ".join(item["absent"]))))
+    elif item.get("status") == "legacy":
+        out.append('<section class="component-section" id="legacy"><h2>Legacy role</h2><p><strong>Unsupported.</strong> '
+                   'This is one of the old chat-agent roles, kept for reference. The Hivemill runner '
+                   'uses only the boss, planner, task and task judge roles, the CLI these roles called has been '
+                   'removed, and some of their links point to pages that are gone.</p></section>')
     out.append(choosing_component(item, ov))
     out.append(install_panel(item))
     if ov.get("media"):
@@ -1001,6 +1059,9 @@ def main(argv=None):
     c.add_argument("--overrides", default=DEFAULT_OVERRIDES)
     c.add_argument("--skip-pages", action="store_true",
                    help="do not compare the rendered pages (unit tests of the derivation only)")
+    c.add_argument("--content-only", action="store_true",
+                   help="accept a checkout at another commit (hivemill main) and fail only when the "
+                        "items derived from it differ from the catalog")
     add_render_options(c)
     c.set_defaults(fn=cmd_check)
     v = sub.add_parser("verify-snippets")
