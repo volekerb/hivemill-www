@@ -211,6 +211,19 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(self.item(data, "skill:hivemill-new/fresh")["purpose"], "Fresh skill.")
         self.assertEqual(self.item(data, "plugin:hivemill-new")["purpose"], "New kit.")
 
+    def test_native_runner_skill_is_discovered_without_plugin(self):
+        rel = "roles/hivemill/skills/waste-triage/SKILL.md"
+        self.write(os.path.join(self.src, rel),
+                   "---\nname: waste-triage\ndescription: Explain waste without changing the factory.\n---\n")
+        self.commit()
+        data = self.build()
+        item = self.item(data, "skill:hivemill/waste-triage")
+        self.assertEqual(item["path"], rel)
+        self.assertTrue(item["native"])
+        self.assertNotIn("plugin", item)
+        self.assertEqual(item["purpose"], "Explain waste without changing the factory.")
+        self.assertIn(data["source"]["sha"] + "/" + rel, item["snippets"][0])
+
     def test_plugin_items(self):
         data = self.build()
         plugins = [i["id"] for i in data["items"] if i["kind"] == "plugin"]

@@ -314,6 +314,22 @@ def plugin_items(src):
     return items
 
 
+
+def native_skill_items(src, sha):
+    """Skills shipped with the native runner, outside the marketplace plugins."""
+    items = []
+    for dirname in subdirs(src, "roles/hivemill/skills"):
+        rel = "roles/hivemill/skills/%s/SKILL.md" % dirname
+        if not os.path.isfile(os.path.join(src, rel)):
+            continue
+        name, purpose = skill_meta(src, rel, dirname)
+        items.append({"id": "skill:hivemill/" + dirname, "kind": "skill",
+                      "name": name, "purpose": purpose, "path": rel,
+                      "file": read(src, rel), "native": True, "bins": [],
+                      "snippets": ["curl -fsSLO https://raw.githubusercontent.com/%s/%s/%s"
+                                   % (REPO, sha, rel)]})
+    return items
+
 def dashboard_items(src):
     if not os.path.isdir(os.path.join(src, "plugins/hivemill/herdr-app")):
         return []
@@ -382,7 +398,7 @@ def load_overrides(path):
 
 
 def derive(src, sha, overrides):
-    items = role_items(src, sha) + plugin_items(src) + dashboard_items(src)
+    items = role_items(src, sha) + plugin_items(src) + native_skill_items(src, sha) + dashboard_items(src)
     items = [i for i in items if i["id"] not in EXCLUDED_IDS]
     items += planned_items(src, {i["id"] for i in items})
     ids = {i["id"] for i in items}
@@ -611,6 +627,9 @@ def choosing_component(item, overrides):
                       "A Hivemill installation and the Herdr app for Mac. Apply the dashboard integration from your factory checkout."),
     }
     when, requires = defaults[item["kind"]]
+    if item.get("native"):
+        when, requires = ("Use this skill with an installed native Hivemill factory.",
+                          "Claude Code and the native hivemill executable. Read the downloaded instructions before use.")
     if item.get("status") == "legacy":
         when, requires = ("Read this role to understand or maintain a setup built on the old chat-agent pipeline.",
                           "The old chat-agent pipeline. The runner does not use this role.")
@@ -657,6 +676,8 @@ def install_panel(item):
         direction = "Download the role file and adapt its instructions for your agent."
     elif item["kind"] == "dashboard":
         direction = "From your Hivemill checkout, preview the changes before applying them."
+    elif item.get("native"):
+        direction = "Download SKILL.md into an empty directory, read it, then load it into your session. No marketplace plugin is required."
     elif item["kind"] == "skill" and item.get("plugin"):
         direction = "Install the %s plugin to add this skill." % item["plugin"]
     else:
