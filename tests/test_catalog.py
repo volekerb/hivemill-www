@@ -277,6 +277,34 @@ class CatalogTest(unittest.TestCase):
         self.assertEqual(r.returncode, 2)
         self.assertIn("source.sha", r.stderr)
 
+    def test_check_content_only_ignores_a_newer_commit_without_item_changes(self):
+        self.build()
+        self.write(os.path.join(self.src, "unrelated.txt"), "not a catalog piece\n")
+        self.commit()
+        r = tool("check", "--src", self.src, "--catalog", self.out, "--overrides", self.ov,
+                 "--skip-pages", "--content-only")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_check_content_only_fails_when_main_changes_an_item(self):
+        self.build()
+        self.write(os.path.join(self.src, "roles", "alpha.md"), "# Role: alpha — changed\n")
+        self.commit()
+        r = tool("check", "--src", self.src, "--catalog", self.out, "--overrides", self.ov,
+                 "--skip-pages", "--content-only")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("catalog drift", r.stdout)
+
+    def test_check_content_only_reports_a_removed_overridden_item_as_drift(self):
+        self.write(self.ov, json.dumps({"role:alpha": {"icon": "a.svg"}}))
+        self.build()
+        os.remove(os.path.join(self.src, "roles", "alpha.md"))
+        self.commit()
+        r = tool("check", "--src", self.src, "--catalog", self.out, "--overrides", self.ov,
+                 "--skip-pages", "--content-only")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn("catalog drift", r.stdout)
+        self.assertIn("role:alpha", r.stdout)
+
     def test_verify_snippets_ok(self):
         self.build()
         r = tool("verify-snippets", "--src", self.src, "--catalog", self.out)
