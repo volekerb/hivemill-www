@@ -296,3 +296,16 @@
   .ed-defs > div { display: block; }
   .ed-defs dd { margin-top: .35rem; }
 }
+
+/* Guide with a wide table: keep the article inside the viewport and stack table cells on phones. */
+.ed-clean .ed-article { min-width: 0; }
+@media (max-width: 767px) {
+  .ed-clean .ed-reading { grid-template-columns: minmax(0, 1fr); }
+  .ed-clean .bl-table table, .ed-clean .bl-table tbody, .ed-clean .bl-table tr, .ed-clean .bl-table th, .ed-clean .bl-table td { display: block; width: 100%; }
+  .ed-clean .bl-table thead { display: none; }
+  .ed-clean .bl-table tr { padding: .8rem 0; border-bottom: 1px solid var(--line); }
+  .ed-clean .bl-table th, .ed-clean .bl-table td { border: 0; padding: .2rem 0; }
+  .ed-clean .bl-table td::before { display: block; font: 500 .68rem/1.4 var(--font-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--honey-ink); }
+  .ed-clean .bl-table td:nth-of-type(1)::before { content: "When it goes"; }
+  .ed-clean .bl-table td:nth-of-type(2)::before { content: "What keeps it"; }
+}

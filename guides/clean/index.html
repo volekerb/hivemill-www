@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Disk cleanup without an agent | Hivemill</title>
+    <meta name="description" content="How hivemill clean frees disk space on a schedule with deterministic rules: what it removes, what it keeps, and how it saves unfinished work first.">
+<link rel="icon" href="/assets/wordmark-light.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/v2.css">
+    <link rel="stylesheet" href="/assets/css/factory.css?v=2026120803">
+    <link rel="stylesheet" href="/assets/css/editorial.css?v=2026121002">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=2026121001">
+    <script type="module" src="/assets/js/motion.js"></script>
+    <script type="module" src="/assets/js/factory.js?v=2026120803"></script>
+    <script type="module" src="/assets/js/editorial.js?v=2026112501"></script>
+    <script type="module" src="/assets/js/copy.js"></script>
+<!-- Generated search metadata: tools/site_metadata.py -->
+<link rel="canonical" href="https://hivemill.dev/guides/clean/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hivemill">
+<meta property="og:title" content="Disk cleanup without an agent | Hivemill">
+<meta property="og:description" content="How hivemill clean frees disk space on a schedule with deterministic rules: what it removes, what it keeps, and how it saves unfinished work first.">
+<meta property="og:url" content="https://hivemill.dev/guides/clean/">
+<meta property="og:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="752">
+<meta property="og:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Disk cleanup without an agent | Hivemill">
+<meta name="twitter:description" content="How hivemill clean frees disk space on a schedule with deterministic rules: what it removes, what it keeps, and how it saves unfinished work first.">
+<meta name="twitter:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta name="twitter:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<!-- End generated search metadata -->
+</head>
+  <body class="editorial ed-clean">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M28 24 L18 30 L8 24 L8 12 L18 6 L28 12 Z"/><path d="M56 24 L46 30 L36 24 L36 12 L46 6 L56 12 Z"/></g><path d="M42 50 L32 56 L22 50 L22 38 L32 32 L42 38 Z" fill="#e9a100" stroke="#e9a100" stroke-width="4" stroke-linejoin="round"/></svg>Hivemill</a>
+        <nav aria-label="Site">
+<a href="/factories/what/">How it works</a>
+<a href="/demo/">Demo</a>
+<a href="/catalog/">Catalog</a>
+<a href="/blog/">Blog</a>
+<a href="/guides/install/">Install</a>
+<a href="/work-with-me/">Discuss a pilot</a>
+</nav>
+      </div>
+    </header>
+    <main id="main">
+      <section class="wrap ed-opening">
+        <div class="ed-title">
+          <p class="ed-kicker">Operator guide / Cleanup</p>
+          <h1>Cleanup is code, not an agent.</h1>
+          <p class="ed-lead">The runner frees disk space itself every hour with fixed rules, and no model decides what to delete. Every check fails closed: what cannot be read is kept.</p>
+        </div>
+      </section>
+      <div class="wrap ed-reading">
+        <nav class="ed-toc" aria-label="On this page">
+          <p class="ed-kicker">On this page</p>
+          <ol>
+            <li><a href="#try">Try it</a></li>
+            <li><a href="#removes">What it removes</a></li>
+            <li><a href="#attic">Work is saved first</a></li>
+            <li><a href="#pressure">Under disk pressure</a></li>
+            <li><a href="#why">Why not an agent</a></li>
+            <li><a href="#standalone">Standalone tool</a></li>
+          </ol>
+        </nav>
+        <div class="ed-article">
+          <section class="ed-chapter" id="try" aria-labelledby="try-title">
+            <p class="ed-kicker">Command / Read-only first</p>
+            <h2 id="try-title">Try it.</h2>
+            <p>A dry run lists what the cleaner would remove, what it keeps and why, with sizes in MB. It removes nothing.</p>
+            <div class="ed-command">
+              <code id="c1">hivemill clean --dry-run</code>
+              <button type="button" class="copy" data-copy="c1" aria-label="Copy dry-run command" hidden>Copy</button>
+            </div>
+            <p>The daemon runs <code>hivemill clean</code> every <code>clean_every_min</code> (60) minutes beside its normal pass loop. You can run it by hand too. It exits non-zero when a removal failed.</p>
+            <div class="ed-command">
+              <code id="c2">hivemill clean</code>
+              <button type="button" class="copy" data-copy="c2" aria-label="Copy clean command" hidden>Copy</button>
+            </div>
+            <a class="ed-link" href="https://github.com/volekerb/hivemill/blob/main/docs/option-b-runner.md#disk-cleanup">Read the full rules<span aria-hidden="true">↗</span></a>
+          </section>
+          <section class="ed-chapter" id="removes" aria-labelledby="removes-title">
+            <p class="ed-kicker">Rules / Per category</p>
+            <h2 id="removes-title">What it removes.</h2>
+            <p>Each category has its own age and its own reasons to keep. The numbers in brackets are the defaults; the names are the config keys.</p>
+            <div class="bl-table">
+              <table>
+                <thead><tr><th scope="col">What</th><th scope="col">When it goes</th><th scope="col">What keeps it</th></tr></thead>
+                <tbody>
+<tr><th scope="row">Task worktrees of finished tasks</th><td><code>worktree_keep_h</code> (24) hours after the task is done or cancelled. A clone is deleted; a linked worktree is removed with <code>git worktree remove</code>.</td><td>An active run, a process with its working directory inside, uncommitted changes, or a HEAD that is not merged, in a closed PR or on origin. A stash, or another branch with commits that are neither in that PR nor on origin, also keeps a clone.</td></tr>
+<tr><th scope="row">Dirty or unmerged work (the attic)</th><td><code>clean_attic_after_d</code> (3) days after the run of a done, cancelled or failed task ended. It is saved first, then removed.</td><td>A process with its working directory inside. A worktree with a changed submodule. <code>clean_attic_after_d off</code> keeps it.</td></tr>
+<tr><th scope="row">Stale worktrees of open tasks</th><td>Blocked, in_review or todo tasks idle for <code>clean_stale_days</code> (7) days. Always saved to the attic first; the local branch is never deleted.</td><td>Any recent activity (a commit, a checkout, a stash, a changed file). A reserved task, an active or held run, or a process inside. <code>0</code> or <code>off</code> turns the rule off.</td></tr>
+<tr><th scope="row">Leftovers without <code>.git</code></th><td>A task worktree directory without <code>.git</code>, once its task has been done or cancelled for <code>worktree_keep_h</code>.</td><td>An open task (kept as <code>no .git, task open</code>), or a process inside.</td></tr>
+<tr><th scope="row">Go build caches</th><td>A cache over <code>go_cache_max_gb</code> (12) is trimmed, oldest entries first, until it is at or under 80 percent of the cap. While the home disk is above <code>disk_trim_pct</code> (80), <code>go clean -cache</code> empties each cache not used for 7 days.</td><td>Every entry used in the last 24 hours, and top-level files such as README and trim.txt. The module cache is never touched.</td></tr>
+<tr><th scope="row">Temp leftovers</th><td>Known build and test names in the temp directories with nothing written for 3 hours; entries of <code>~/.cache/hivemill</code> and <code>~/.cache/factory-gate</code> with nothing written for 7 days.</td><td>An entry with a process working directory, executable or open file inside.</td></tr>
+<tr><th scope="row">Temp scratch</th><td><code>hivemill-*</code> directories and the per-session scratch directories of agent sessions, once nothing inside changed for 24 hours (2 hours on a temp filesystem under pressure).</td><td>A live process with its working directory or an open file inside, or a path in a running process's environment.</td></tr>
+<tr><th scope="row">Unknown entries in the worktrees directory</th><td>Anything that is not a task directory and is older than 14 days: a file is removed, a directory moves to the attic.</td><td>A newer entry, one with a process inside, or one that cannot be read or measured.</td></tr>
+<tr><th scope="row">Xcode DerivedData and simulator clones (macOS)</th><td>DerivedData whose workspace is in a task worktree that no longer exists, and simulator devices named for an ended task whose worktree is gone. Then <code>xcrun simctl delete unavailable</code> runs.</td><td>A booted simulator.</td></tr>
+<tr><th scope="row">UI-test output (macOS)</th><td>Test results, screenshots and recordings with nothing written for 7 days.</td><td>Anything written more recently.</td></tr>
+<tr><th scope="row">Session transcripts</th><td>Gzipped in place (<code>.jsonl.gz</code>) when the run ended more than <code>transcript_keep_d</code> (30) days ago. Never deleted.</td><td>A plain file is removed only once an archive holds the same bytes.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="ed-chapter" id="attic" aria-labelledby="attic-title">
+            <p class="ed-kicker">Safety / The attic</p>
+            <h2 id="attic-title">Work is saved first.</h2>
+            <p>A dirty or unmerged worktree is never just deleted. It goes to the attic first, in <code>state/hivemill/attic</code> under the factory home. <code>&lt;task&gt;.patch</code> holds the uncommitted changes and untracked files, and <code>&lt;task&gt;.bundle</code> holds the local commits that are not on <code>origin/&lt;base&gt;</code>. A <code>&lt;task&gt;.staged.patch</code> holds the index when it has content the files no longer have. Ignored files are not saved.</p>
+            <p>To restore the work, run these two commands:</p>
+            <div class="ed-command">
+              <code id="c3">git fetch &lt;task&gt;.bundle &lt;branch&gt;</code>
+              <button type="button" class="copy" data-copy="c3" aria-label="Copy restore branch command" hidden>Copy</button>
+            </div>
+            <div class="ed-command">
+              <code id="c4">git apply &lt;task&gt;.patch</code>
+              <button type="button" class="copy" data-copy="c4" aria-label="Copy restore changes command" hidden>Copy</button>
+            </div>
+            <p>Attic entries older than 60 days are deleted. Two exceptions do not expire: the entries of a task that is still open (and not failed), and the entries of a task whose state cannot be read.</p>
+          </section>
+          <section class="ed-chapter" id="pressure" aria-labelledby="pressure-title">
+            <p class="ed-kicker">Full disks / Shorter ages</p>
+            <h2 id="pressure-title">Under disk pressure.</h2>
+            <p>Each clean first measures the filesystem that holds the worktrees. The disk is under pressure below <code>clean_pressure_free_gb</code> (60) GB free, or at <code>clean_pressure_pct</code> (85) percent used. A disk that cannot be measured counts as no pressure.</p>
+            <p>Under pressure, an ended task's worktree goes after <code>clean_pressure_age_h</code> (2) hours instead of <code>worktree_keep_h</code> and <code>clean_attic_after_d</code>. Dirty or unmerged work is still saved to the attic first. Every other rule stays: an active run and a process with its working directory inside still keep a worktree.</p>
+            <p>If the disk is still under pressure and <code>clean_pressure_drop_deps</code> is on, build directories (<code>node_modules</code>, <code>.next</code>, <code>DerivedData</code>, <code>dist</code>, <code>build</code>) of idle todo or blocked tasks are removed too. That happens only when git ignores the directory and tracks nothing in it; any git error keeps it. It stops once the disk is no longer under pressure.</p>
+            <p>The first real clean of a pressure episode sends one alert to the owner: the free space before and after, the MB freed per category, and the kept worktrees counted by reason. A clean without pressure ends the episode.</p>
+          </section>
+          <section class="ed-chapter" id="why" aria-labelledby="why-title">
+            <p class="ed-kicker">Design / Mechanical decisions</p>
+            <h2 id="why-title">Why not an agent.</h2>
+            <p>Deciding whether a file can go is a mechanical decision with clear predicates: a task state, an age, a git status, a process that has the directory open. Code can check those on a schedule, costs no tokens, and does the same thing every time. An earlier version of the factory used a model-driven cleaner role. It is still in the catalog as the <a href="/catalog/role-cleaner/">legacy cleaner role</a>.</p>
+          </section>
+          <section class="ed-chapter" id="standalone" aria-labelledby="standalone-title">
+            <p class="ed-kicker">Planned</p>
+            <h2 id="standalone-title">Standalone tool.</h2>
+            <p>A standalone <code>hm-clean</code> for machines without a factory is planned and not shipped. Its <a href="/catalog/skill-hm-clean/">catalog page</a> tracks the status.</p>
+          </section>
+        </div>
+      </div>
+      <nav class="ed-nexts wrap" aria-label="Related pages" data-reveal>
+        <a class="ed-next" href="/guides/watch/"><span class="ed-kicker">Operations</span><strong>Monitor your factory</strong><span class="ed-next-desc">Reports, the owner queue and the digest.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+        <a class="ed-next" href="/factories/who-merges/"><span class="ed-kicker">Factory model</span><strong>Understand a merge decision</strong><span class="ed-next-desc">The fresh judge and the merge checks.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+      </nav>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <a class="brand" href="/">Hivemill</a>
+        <p>Open source. Self-hosted. MIT licensed.</p>
+        <a href="https://github.com/volekerb/hivemill">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>

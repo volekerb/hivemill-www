@@ -133,8 +133,8 @@
   },
   "skill:hm-clean": {
     "icon": "clean",
-    "summary": "Planned tools for deterministic factory resource cleanup.",
-    "use_when": "Inspect the resource-hygiene proposal and implementation status."
+    "summary": "Planned standalone cleanup tool. The runner's built-in cleaner, hivemill clean, works today.",
+    "use_when": "Follow the standalone tool's status here. To clean a factory now, run hivemill clean --dry-run."
   },
   "skill:hivemill/waste-triage": {
     "icon": "spend",
