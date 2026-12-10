@@ -23,8 +23,11 @@ Open `http://127.0.0.1:18440/`. Re-run the build after editing source files. The
 - `/factories/what/`: how the runner works, including the boundary between your machine and model providers.
 - `/guides/install/`, `/guides/ask-to-merge/`, `/guides/watch/`: installation, a worked delivery example, and monitoring. Existing guide URLs remain available.
 - `/factories/who-merges/`: the judge, the mechanical merge checks and an interactive example of the merge decision.
+- `/blog/`: field data and notes from operating Hivemill factories, one article per directory.
 - `/work-with-me/`: a scoped implementation and pilot path.
 - `/film/`: a silent, approximately 30-second product film with seekable chapters. The full film plays on request.
+
+To add a blog post, create `blog/<slug>/index.html` (copy the head and header from an existing article), add its entry to `blog/index.html`, then run `python3 tools/site_metadata.py --write`. `tests/test_blog.py` checks that every post is linked from the index, has a `<time datetime>` and exactly one `h1`.
 
 Hivemill is an open-source, self-hosted AI software factory built on [Herdr](https://herdr.dev), powered by Claude Code. The planner, task agents and judge do the AI work; a deterministic Go framework coordinates execution, enforces budget and resource limits, records logs and prompts for debugging, and manages recovery and cleanup. The demo and responsive console screenshots come from the v0.6.0 Go console, with fictional data. Cost estimates are not invoices. Historical Herdr desktop panels remain reference material; the monitoring guide labels them explicitly.
 
