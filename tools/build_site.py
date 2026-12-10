@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / 'build'
 SITE = BUILD / 'site'
 PUBLIC_FILES = ('index.html', '404.html', 'CNAME', '.nojekyll', 'LICENSE')
-PUBLIC_DIRS = ('assets', 'catalog', 'factories', 'film', 'guides', 'work-with-me')
+PUBLIC_DIRS = ('assets', 'blog', 'catalog', 'factories', 'film', 'guides', 'work-with-me')
 
 
 def build_site(factory):

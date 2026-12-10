@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = 'https://hivemill.dev'
-PAGE_DIRS = ('catalog', 'factories', 'film', 'guides', 'work-with-me')
+PAGE_DIRS = ('blog', 'catalog', 'factories', 'film', 'guides', 'work-with-me')
 IMAGE = ORIGIN + '/assets/brand/hive-mill-master.png'
 START = '<!-- Generated search metadata: tools/site_metadata.py -->'
 END = '<!-- End generated search metadata -->'
@@ -65,6 +65,14 @@ def structured_data(relative, title, description):
     if Path(relative).parts[0] == 'catalog':
         crumbs = [('Hivemill', ORIGIN + '/'), ('Catalog', ORIGIN + '/catalog/')]
         if str(relative) != 'catalog/index.html':
+            crumbs.append((title.removesuffix(' | Hivemill'), url))
+        return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': index, 'name': name, 'item': item}
+            for index, (name, item) in enumerate(crumbs, 1)]}
+    parts = Path(relative).parts
+    if parts[0] == 'blog':
+        crumbs = [('Hivemill', ORIGIN + '/'), ('Blog', ORIGIN + '/blog/')]
+        if str(relative) != 'blog/index.html':
             crumbs.append((title.removesuffix(' | Hivemill'), url))
         return {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': index, 'name': name, 'item': item}

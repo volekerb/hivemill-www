@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>The rules were the bottleneck: one week, two AI factories | Hivemill</title>
+    <meta name="description" content="One week of run data from two self-hosted AI software factories: 417 coding attempts, 173 failures, 104 owner questions, and which gate caused each.">
+<link rel="icon" href="/assets/wordmark-light.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/v2.css">
+    <link rel="stylesheet" href="/assets/css/factory.css?v=2026120803">
+    <link rel="stylesheet" href="/assets/css/editorial.css?v=2026111807">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=2026121001">
+    <script type="module" src="/assets/js/factory.js?v=2026120803"></script>
+<!-- Generated search metadata: tools/site_metadata.py -->
+<link rel="canonical" href="https://hivemill.dev/blog/rules-were-the-bottleneck/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hivemill">
+<meta property="og:title" content="The rules were the bottleneck: one week, two AI factories | Hivemill">
+<meta property="og:description" content="One week of run data from two self-hosted AI software factories: 417 coding attempts, 173 failures, 104 owner questions, and which gate caused each.">
+<meta property="og:url" content="https://hivemill.dev/blog/rules-were-the-bottleneck/">
+<meta property="og:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="752">
+<meta property="og:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The rules were the bottleneck: one week, two AI factories | Hivemill">
+<meta name="twitter:description" content="One week of run data from two self-hosted AI software factories: 417 coding attempts, 173 failures, 104 owner questions, and which gate caused each.">
+<meta name="twitter:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta name="twitter:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hivemill","item":"https://hivemill.dev/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hivemill.dev/blog/"},{"@type":"ListItem","position":3,"name":"The rules were the bottleneck: one week, two AI factories","item":"https://hivemill.dev/blog/rules-were-the-bottleneck/"}]}</script>
+<!-- End generated search metadata -->
+</head>
+  <body class="editorial ed-blog">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M28 24 L18 30 L8 24 L8 12 L18 6 L28 12 Z"/><path d="M56 24 L46 30 L36 24 L36 12 L46 6 L56 12 Z"/></g><path d="M42 50 L32 56 L22 50 L22 38 L32 32 L42 38 Z" fill="#e9a100" stroke="#e9a100" stroke-width="4" stroke-linejoin="round"/></svg>Hivemill</a>
+        <nav aria-label="Site">
+<a href="/factories/what/">How it works</a>
+<a href="/demo/">Demo</a>
+<a href="/catalog/">Catalog</a>
+<a href="/blog/">Blog</a>
+<a href="/guides/install/">Install</a>
+<a href="/work-with-me/">Discuss a pilot</a>
+</nav>
+      </div>
+    </header>
+    <main id="main">
+      <article>
+      <section class="wrap bl-head">
+        <p class="ed-kicker">Blog / Field data</p>
+        <h1>The rules were the bottleneck.</h1>
+        <p class="ed-lead">I ran two AI software factories for a working week and then read every record they kept. The model was not the constraint and neither was the code. The factories were slowed by their own rules.</p>
+        <p class="bl-meta"><time datetime="2026-12-10">10 December 2026</time></p>
+        <ul class="bl-stats" aria-label="Three numbers from the week">
+          <li><strong>12 of 104</strong><span>owner questions that actually needed the owner</span></li>
+          <li><strong>149 of 173</strong><span>failed attempts stopped by a rule, not by the code</span></li>
+          <li><strong>22 min → 43 min</strong><span>median coding time, then median wait after the gate passed (Factory A)</span></li>
+        </ul>
+      </section>
+
+      <div class="wrap bl-body">
+        <section id="setup" aria-labelledby="setup-h">
+          <h2 id="setup-h">The setup</h2>
+          <p>Hivemill is a self-hosted factory. A planner files tasks. One task session per task writes the code and opens a PR. Code-level gates check it, a fresh read-only judge reads the diff, and the runner merges by rule.</p>
+          <p>Two factories ran side by side. Factory A runs on a small Linux box and builds Hivemill itself: 153 of its 159 merges were changes to the factory. Factory B runs on a Mac mini and builds a native iOS app with a web backend.</p>
+          <p>The window is 6 Dec 16:40 to 10 Dec 21:40, 2026, about 4.2 days. Neither factory had dispatched a task in the three days before, so this is the whole working week.</p>
+
+          <div class="bl-wide">
+            <h3 class="bl-cap-title">The week in numbers</h3>
+            <div class="bl-table">
+              <table>
+                <thead><tr><th scope="col">Measure</th><th scope="col" class="num">Factory A · the runner</th><th scope="col" class="num">Factory B · an iOS app</th></tr></thead>
+                <tbody>
+<tr><th scope="row">Tasks started</th><td class="num">194</td><td class="num">104</td></tr><tr><th scope="row">Tasks merged</th><td class="num">159 (82%)</td><td class="num">62 (60%)</td></tr><tr><th scope="row">Attempts</th><td class="num">256</td><td class="num">161</td></tr><tr><th scope="row">Failed attempts</th><td class="num">88 (34%)</td><td class="num">85 (53%)</td></tr><tr><th scope="row">Median coding time, dispatch to gate</th><td class="num">22 min</td><td class="num">12 min</td></tr><tr><th scope="row">Median wait, gate to merge</th><td class="num">43 min</td><td class="num">10 min</td></tr><tr><th scope="row">Slowest 10% of merges, dispatch to merge</th><td class="num">over 14.5 h</td><td class="num">over 2.2 h</td></tr><tr><th scope="row">Times a PR was put on hold</th><td class="num">183</td><td class="num">65</td></tr><tr><th scope="row">Questions asked by agents</th><td class="num">238</td><td class="num">141</td></tr><tr><th scope="row">Questions the owner answered</th><td class="num">56</td><td class="num">48</td></tr><tr><th scope="row">Phone alerts sent to the owner</th><td class="num">583</td><td class="num">418</td></tr><tr><th scope="row">Spend, priced from transcripts</th><td class="num">$1,355</td><td class="num">$1,100</td></tr><tr><th scope="row">Spend the factory itself counts as waste</th><td class="num">$377 (28%)</td><td class="num">$378 (34%)</td></tr><tr><th scope="row">Spend per merged task</th><td class="num">about $8.50</td><td class="num">about $18</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="bl-note-line">Dollars are model-priced estimates from session transcripts, not invoices.</p>
+          </div>
+
+          <figure class="bl-wide bl-fig" aria-labelledby="f1-t">
+            <h3 class="bl-fig-title" id="f1-t">Merges per day show the stalls</h3>
+            <p class="bl-legend" aria-hidden="true"><span class="bl-key bl-key-a">Factory A · the runner</span><span class="bl-key bl-key-b">Factory B · an iOS app</span></p>
+<svg class="bl-svg" viewBox="0 34 480 251" role="img" aria-label="Grouped bars of merges per day, 6 to 10 December. Factory A: 4, 40, 40, 9, 67. Factory B: 0, 9, 9, 35, 10. Factory A merged only 9 on 9 December because main was red for 25 hours.">
+<line class="bl-axis" x1="6" y1="250" x2="474" y2="250"/>
+<rect class="bl-a" x="24" y="238" width="30" height="12"/>
+<text class="bl-val" x="39" y="232" text-anchor="middle">4</text>
+<text class="bl-val" x="73" y="244" text-anchor="middle">0</text>
+<text class="bl-tick" x="56" y="274" text-anchor="middle">6 Dec</text>
+<rect class="bl-a" x="116" y="130" width="30" height="120"/>
+<text class="bl-val" x="131" y="124" text-anchor="middle">40</text>
+<rect class="bl-b" x="150" y="223" width="30" height="27"/>
+<text class="bl-val" x="165" y="217" text-anchor="middle">9</text>
+<text class="bl-tick" x="148" y="274" text-anchor="middle">7 Dec</text>
+<rect class="bl-a" x="208" y="130" width="30" height="120"/>
+<text class="bl-val" x="223" y="124" text-anchor="middle">40</text>
+<rect class="bl-b" x="242" y="223" width="30" height="27"/>
+<text class="bl-val" x="257" y="217" text-anchor="middle">9</text>
+<text class="bl-tick" x="240" y="274" text-anchor="middle">8 Dec</text>
+<rect class="bl-a" x="300" y="223" width="30" height="27"/>
+<text class="bl-val" x="315" y="217" text-anchor="middle">9</text>
+<rect class="bl-b" x="334" y="145" width="30" height="105"/>
+<text class="bl-val" x="349" y="139" text-anchor="middle">35</text>
+<text class="bl-tick" x="332" y="274" text-anchor="middle">9 Dec</text>
+<rect class="bl-a" x="392" y="49" width="30" height="201"/>
+<text class="bl-val" x="407" y="43" text-anchor="middle">67</text>
+<rect class="bl-b" x="426" y="220" width="30" height="30"/>
+<text class="bl-val" x="441" y="214" text-anchor="middle">10</text>
+<text class="bl-tick" x="424" y="274" text-anchor="middle">10 Dec</text>
+<text class="bl-note" x="330" y="165" text-anchor="end">main red</text><text class="bl-note" x="330" y="183" text-anchor="end">for 25 h</text>
+<line class="bl-lead" x1="315" y1="190" x2="315" y2="203"/>
+</svg>
+            <figcaption>Figure 1. Merged PRs per calendar day, 6 to 10 Dec 2026. Run records on both factory databases.</figcaption>
+          </figure>
+          <p>On 9 Dec Factory A merged 9 because its main branch was red for 25 hours. Factory B&rsquo;s main was red for 7 hours on 10 Dec.</p>
+          <ul>
+            <li><strong>Opus did not fail less than Sonnet.</strong> On Factory A, 38 of 101 Opus attempts failed (38%) against 50 of 154 Sonnet attempts (32%). The failures are structural.</li>
+            <li><strong>Delegation works where it exists.</strong> The boss and planner agents already answered 235 other questions, with a median wait of 2 to 4 minutes.</li>
+          </ul>
+        </section>
+
+        <section id="gates" aria-labelledby="gates-h">
+          <h2 id="gates-h">The gates a change passes</h2>
+          <p>Every number below comes from one of seven gates. Six are code. One is a model.</p>
+          <figure class="bl-wide bl-fig bl-fig-list" aria-labelledby="f2-t">
+            <h3 class="bl-fig-title" id="f2-t">The seven gates, in order</h3>
+            <ol class="bl-gates">
+<li><div class="bl-gate-head"><span class="bl-gate-name">Spec gate</span><span class="bl-tag bl-tag-code">code</span></div><p>Refuses a task when an acceptance criterion names no proof. A proof is a test id or a shell command with an expected exit code. It checks the form of the proof, not whether it can pass.</p><p class="bl-week"><span>This week</span> 66 failed attempts hit a check that could not pass as written.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">Worker guard</span><span class="bl-tag bl-tag-code">code</span></div><p>A PreToolUse hook. Parses every shell command and file-tool call of the task session instead of prefix-matching it. Denies privilege escalation, killing other processes, git ref changes and pushes outside the task’s own branch, and writes into protected trees. A tripwire against accidents, not a sandbox.</p><p class="bl-week"><span>This week</span> 34 attempts were refused a command the task needed.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">Task budget cap</span><span class="bl-tag bl-tag-code">code</span></div><p>$18 per task. The session is cut when it gets there.</p><p class="bl-week"><span>This week</span> 27 attempts stopped at the cap.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">Stop-hook gate</span><span class="bl-tag bl-tag-code">code</span></div><p>Before a session may stop it checks the tree, the PR body, the review findings and the evidence file, and re-runs every proof itself. Shell proofs run under <code>pipefail</code>.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">CI or project gate</span><span class="bl-tag bl-tag-code">code</span></div><p>Either the PR’s checks or the project’s own gate command, run in a fresh worktree of the exact commit. A pass counts for that head only. Exit 75 means the gate infrastructure failed and is retried once on another machine.</p><p class="bl-week"><span>This week</span> 9 infrastructure holds cost 82 hours.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">Judge</span><span class="bl-tag bl-tag-model">model</span></div><p>A fresh, read-only session that never wrote the code. It maps every behaviour change in the diff to a criterion and answers MERGE, REJECT or HOLD. An unasked change it cannot call safe is a HOLD.</p><p class="bl-week"><span>This week</span> 3 attempts failed because the judge rejected twice; 71 holds were for an unasked line on a risk path.</p></li>
+<li><div class="bl-gate-head"><span class="bl-gate-name">Merge checks</span><span class="bl-tag bl-tag-code">code</span></div><p>Judge MERGE on this exact head, green and complete checks, main green, public-text guard, risk tier T2 or lower. A T3 change waits for the owner. A branch refreshed onto main four times is handed to the owner. Squash merge with <code>--match-head-commit</code>.</p><p class="bl-week"><span>This week</span> 84 T3 holds; 156 refreshes of merged PRs on Factory A.</p></li>
+
+            </ol>
+            <figcaption>Figure 2. The gate pipeline. Counts are failed attempts or holds from the run records, 6 to 10 Dec 2026.</figcaption>
+          </figure>
+
+          <div class="bl-wide">
+            <h3 class="bl-cap-title">Risk tiers</h3>
+            <div class="bl-table bl-table-narrow">
+              <table>
+                <thead><tr><th scope="col">Tier</th><th scope="col">Rule</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">T0</th><td>docs only</td></tr>
+                  <tr><th scope="row">T1</th><td>tests only, or at most 150 changed lines</td></tr>
+                  <tr><th scope="row">T2</th><td>everything else</td></tr>
+                  <tr><th scope="row">T3</th><td>any sensitive path, or more than 600 changed lines</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="bl-note-line">Rules are checked in the order T3, T0, T1, T2.</p>
+          </div>
+          <p>The sensitive paths cover the guard, the hooks, CI configuration, the role prompts and the runner&rsquo;s own merge, gate and judge code. On a factory that builds itself, that is most of the interesting code: 71 of Factory A&rsquo;s 159 merges were T3 (45%).</p>
+          <p>Read <a href="/factories/who-merges/">the merge policy in full</a>, or the <a href="https://github.com/volekerb/hivemill/blob/main/docs/option-b-runner.md#flow">runner flow in the repository</a>.</p>
+        </section>
+
+        <section id="questions" aria-labelledby="questions-h">
+          <h2 id="questions-h">Questions that reached me</h2>
+          <figure class="bl-wide bl-fig" aria-labelledby="f3-t">
+            <h3 class="bl-fig-title" id="f3-t">12 of 104 answers were decisions only the owner could make</h3>
+<svg class="bl-svg" viewBox="0 0 480 440" role="img" aria-label="Owner answers by type, 104 in total: merge approval after the judge passed 27, budget cap 14, guard and T3 approvals 13, factory plumbing 13, product or direction decisions 12, evidence no session can produce 11, same change asked again 8, check rewording 6. Only 12 were decisions only the owner could make.">
+<text class="bl-lab" x="0" y="20">Merge approval after the judge had passed the PR</text>
+<rect class="bl-mute" x="0" y="30" width="380" height="16"/>
+<text class="bl-val" x="388" y="43">27</text>
+<text class="bl-lab" x="0" y="74">Budget cap: one more attempt past $18</text>
+<rect class="bl-mute" x="0" y="84" width="197.04" height="16"/>
+<text class="bl-val" x="205.04" y="97">14</text>
+<text class="bl-lab" x="0" y="128">Guard and T3 hard-limit approvals</text>
+<rect class="bl-mute" x="0" y="138" width="182.96" height="16"/>
+<text class="bl-val" x="190.96" y="151">13</text>
+<text class="bl-lab" x="0" y="182">Factory plumbing and config</text>
+<rect class="bl-mute" x="0" y="192" width="182.96" height="16"/>
+<text class="bl-val" x="190.96" y="205">13</text>
+<text class="bl-lab" x="0" y="236">Product or direction decisions</text>
+<rect class="bl-hl" x="0" y="246" width="168.89" height="16"/>
+<text class="bl-val bl-valhl" x="176.89" y="259">12</text>
+<text class="bl-lab" x="0" y="290">Evidence no factory session can produce</text>
+<rect class="bl-mute" x="0" y="300" width="154.81" height="16"/>
+<text class="bl-val" x="162.81" y="313">11</text>
+<text class="bl-lab" x="0" y="344">Same change asked again after a main merge</text>
+<rect class="bl-mute" x="0" y="354" width="112.59" height="16"/>
+<text class="bl-val" x="120.59" y="367">8</text>
+<text class="bl-lab" x="0" y="398">Check rewording and record fixes</text>
+<rect class="bl-mute" x="0" y="408" width="84.44" height="16"/>
+<text class="bl-val" x="92.44" y="421">6</text>
+</svg>
+            <figcaption>Figure 3. Owner answers by type. Ask records on both factory databases, 6 to 10 Dec 2026. Each answer read and sorted by hand.</figcaption>
+          </figure>
+          <p>I answered about 25 questions a day and approved or took the recommended option in roughly nine of ten. A question I answered waited a median 30 minutes; one in ten waited over 9 hours. Summed, tasks waited 283 hours on my answers.</p>
+          <p>The 92 that were not mine fall into patterns.</p>
+          <ul>
+            <li><strong>The judge had already said merge.</strong> On Factory A the judge flags any line the task did not ask for on a risk path. On Factory B every T3 PR is held for the owner by rule. I approved all 13 on Factory A. On Factory B I approved 9 of 14 and sent 5 back, each with specific fixes.</li>
+            <li><strong>Guard edits.</strong> Any change under the guard folder is owner-only, including test wording. All 13 were approved.</li>
+            <li><strong>The $18 cap.</strong> 14 questions asked for one more attempt on work that was nearly done.</li>
+            <li><strong>Asked again.</strong> A merge to main makes a new head and voids the approval. One read-only permission change was approved three times and was open a fourth time when the week ended.</li>
+            <li><strong>Evidence nobody can produce.</strong> Factory B&rsquo;s specs ask for simulator screenshots, and task sessions are not allowed to capture them.</li>
+            <li><strong>Pure form.</strong> One question read: &ldquo;The factory needs this exact change approved as its own item.&rdquo; Another: &ldquo;Routing only, no decision needed.&rdquo;</li>
+          </ul>
+        </section>
+
+        <section id="holds" aria-labelledby="holds-h">
+          <h2 id="holds-h">Why PRs waited</h2>
+          <p>On Factory A, 62% of the time from dispatch to merge was waiting after the gate had passed: 417 of 672 hours across 155 merged PRs. A PR was put on hold 248 times across both factories.</p>
+          <figure class="bl-wide bl-fig" aria-labelledby="f4-t">
+            <h3 class="bl-fig-title" id="f4-t">Rare holds cost the most hours</h3>
+            <p class="bl-legend" aria-hidden="true"><span class="bl-key bl-key-m">Number of holds</span><span class="bl-key bl-key-a">Total hours on hold</span></p>
+<svg class="bl-svg" viewBox="0 0 480 496" role="img" aria-label="Hold reasons, number of holds on the left and total hours on hold on the right. Gate infrastructure failure: 9 holds, 82 hours. T3 hard limit on Factory A: 42 holds, 51 hours. Tier T3 on Factory B: 42 holds, 37 hours. Judge passed with an unasked line on a risk path: 71 holds, 36 hours. Judge hold on evidence: 8 holds, 30 hours. Refresh limit: 6 holds, 25 hours. Main already failing: 6 holds, 14 hours. Required check without a record: 21 holds, 14 hours. The rarest holds cost the most hours.">
+<text class="bl-head" x="232" y="16" text-anchor="end">Holds</text><text class="bl-head" x="248" y="16" text-anchor="start">Hours on hold</text>
+<text class="bl-lab" x="0" y="44">Gate infrastructure failure · A</text>
+<line class="bl-axis" x1="240" y1="48" x2="240" y2="74"/>
+<rect class="bl-mute" x="215.92" y="52" width="24.08" height="18"/>
+<text class="bl-val" x="209.92" y="66" text-anchor="end">9</text>
+<rect class="bl-a" x="240" y="52" width="190" height="18"/>
+<text class="bl-val" x="436" y="66">82 h</text>
+<text class="bl-lab" x="0" y="102">T3 hard limit (guard, merge step) · A</text>
+<line class="bl-axis" x1="240" y1="106" x2="240" y2="132"/>
+<rect class="bl-mute" x="127.61" y="110" width="112.39" height="18"/>
+<text class="bl-val" x="121.61" y="124" text-anchor="end">42</text>
+<rect class="bl-a" x="240" y="110" width="118.17" height="18"/>
+<text class="bl-val" x="364.17" y="124">51 h</text>
+<text class="bl-lab" x="0" y="160">Tier T3, the owner merges · B</text>
+<line class="bl-axis" x1="240" y1="164" x2="240" y2="190"/>
+<rect class="bl-mute" x="127.61" y="168" width="112.39" height="18"/>
+<text class="bl-val" x="121.61" y="182" text-anchor="end">42</text>
+<rect class="bl-a" x="240" y="168" width="85.73" height="18"/>
+<text class="bl-val" x="331.73" y="182">37 h</text>
+<text class="bl-lab" x="0" y="218">Judge passed, unasked line on a risk path · A</text>
+<line class="bl-axis" x1="240" y1="222" x2="240" y2="248"/>
+<rect class="bl-mute" x="50" y="226" width="190" height="18"/>
+<text class="bl-val" x="44" y="240" text-anchor="end">71</text>
+<rect class="bl-a" x="240" y="226" width="83.41" height="18"/>
+<text class="bl-val" x="329.41" y="240">36 h</text>
+<text class="bl-lab" x="0" y="276">Judge hold on evidence · B</text>
+<line class="bl-axis" x1="240" y1="280" x2="240" y2="306"/>
+<rect class="bl-mute" x="218.59" y="284" width="21.41" height="18"/>
+<text class="bl-val" x="212.59" y="298" text-anchor="end">8</text>
+<rect class="bl-a" x="240" y="284" width="69.51" height="18"/>
+<text class="bl-val" x="315.51" y="298">30 h</text>
+<text class="bl-lab" x="0" y="334">Refresh limit of 4 reached · A</text>
+<line class="bl-axis" x1="240" y1="338" x2="240" y2="364"/>
+<rect class="bl-mute" x="223.94" y="342" width="16.06" height="18"/>
+<text class="bl-val" x="217.94" y="356" text-anchor="end">6</text>
+<rect class="bl-a" x="240" y="342" width="57.93" height="18"/>
+<text class="bl-val" x="303.93" y="356">25 h</text>
+<text class="bl-lab" x="0" y="392">Main already fails the same tests · A</text>
+<line class="bl-axis" x1="240" y1="396" x2="240" y2="422"/>
+<rect class="bl-mute" x="223.94" y="400" width="16.06" height="18"/>
+<text class="bl-val" x="217.94" y="414" text-anchor="end">6</text>
+<rect class="bl-a" x="240" y="400" width="32.44" height="18"/>
+<text class="bl-val" x="278.44" y="414">14 h</text>
+<text class="bl-lab" x="0" y="450">Required check has no record · both</text>
+<line class="bl-axis" x1="240" y1="454" x2="240" y2="480"/>
+<rect class="bl-mute" x="183.8" y="458" width="56.2" height="18"/>
+<text class="bl-val" x="177.8" y="472" text-anchor="end">21</text>
+<rect class="bl-a" x="240" y="458" width="32.44" height="18"/>
+<text class="bl-val" x="278.44" y="472">14 h</text>
+</svg>
+            <figcaption>Figure 4. Hold reasons, sorted by total hours. A is Factory A, B is Factory B. Hours are summed per PR, so parallel holds overlap; they show where PRs waited, not calendar time.</figcaption>
+          </figure>
+          <details class="bl-wide bl-details">
+            <summary>The numbers behind the chart</summary>
+            <div class="bl-table">
+              <table>
+                <thead><tr><th scope="col">Reason</th><th scope="col">Factory</th><th scope="col" class="num">Holds</th><th scope="col" class="num">Median h</th><th scope="col" class="num">Total h</th><th scope="col">Usually ended</th></tr></thead>
+                <tbody>
+<tr><th scope="row">Gate infrastructure failure</th><td>A</td><td class="num">9</td><td class="num">1.4</td><td class="num">82</td><td>Waited for a person; three sat 23 to 26 h</td></tr><tr><th scope="row">T3 hard limit (guard, merge step)</th><td>A</td><td class="num">42</td><td class="num">0.2</td><td class="num">51</td><td>Approved 20, merged 9, sent back 10</td></tr><tr><th scope="row">Tier T3, the owner merges</th><td>B</td><td class="num">42</td><td class="num">0.2</td><td class="num">37</td><td>Approved 26, sent back 14</td></tr><tr><th scope="row">Judge passed, unasked line on a risk path</th><td>A</td><td class="num">71</td><td class="num">0.04</td><td class="num">36</td><td>Approved 65 of 71, mostly by the planner in 2 min</td></tr><tr><th scope="row">Judge hold on evidence</th><td>B</td><td class="num">8</td><td class="num">0.5</td><td class="num">30</td><td>Half approved, half sent back</td></tr><tr><th scope="row">Refresh limit of 4 reached</th><td>A</td><td class="num">6</td><td class="num">1.7</td><td class="num">25</td><td>Merged as it was</td></tr><tr><th scope="row">Main already fails the same tests</th><td>A</td><td class="num">6</td><td class="num">1.5</td><td class="num">14</td><td>Resumed once main was fixed</td></tr><tr><th scope="row">Required check has no record</th><td>both</td><td class="num">21</td><td class="num">0.04</td><td class="num">14</td><td>Resumed</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+          <p><strong>Rare holds with no automatic way out cost the most.</strong> Nine gate infrastructure failures cost 82 hours. One timed-out CI run on main on 8 Dec kept main red for 25 hours, because main was only re-tested after a merge and a red main blocks merges. Seven PRs with about an hour of coding or less took 23 to 28 hours to merge.</p>
+          <p><strong>Frequent holds are ceremony.</strong> The risk-path hold fired 71 times and was approved 65 times, in a median of 2 minutes. It adds a model call and a queue step to almost every runner change.</p>
+          <p><strong>Refreshing makes both worse.</strong> Merged PRs on Factory A were refreshed onto main 156 times. Each refresh makes a new head, re-runs the gate and can void an approval.</p>
+        </section>
+
+        <section id="failures" aria-labelledby="failures-h">
+          <h2 id="failures-h">Why attempts failed</h2>
+          <figure class="bl-wide bl-fig" aria-labelledby="f5-t">
+            <h3 class="bl-fig-title" id="f5-t">149 of 173 failed attempts were stopped by a rule, not by the code</h3>
+            <p class="bl-legend" aria-hidden="true"><span class="bl-key bl-key-a">Factory A, rule</span><span class="bl-key bl-key-b">Factory B, rule</span><span class="bl-key bl-key-am">Factory A, other</span><span class="bl-key bl-key-bm">Factory B, other</span></p>
+<svg class="bl-svg" viewBox="0 0 480 440" role="img" aria-label="Failed attempts by cause, Factory A and Factory B. Spec check that could not pass 43 and 23; guard refusal 18 and 16; task cap 15 and 12; draft rule 0 and 22; other 5 and 5; stalled session 3 and 4; owner closed the PR 4 and 0; judge rejected twice 0 and 3. The first four are rules and account for 149 of 173.">
+<text class="bl-lab" x="0" y="20">A check in the spec could not pass as written</text>
+<rect class="bl-a" x="0" y="30" width="129" height="16"/>
+<rect class="bl-b" x="129" y="30" width="69" height="16"/>
+<text class="bl-val" x="206" y="43">43 + 23 = 66</text>
+<text class="bl-lab" x="0" y="74">Worker guard refused a command the task needed</text>
+<rect class="bl-a" x="0" y="84" width="54" height="16"/>
+<rect class="bl-b" x="54" y="84" width="48" height="16"/>
+<text class="bl-val" x="110" y="97">18 + 16 = 34</text>
+<text class="bl-lab" x="0" y="128">Stopped at the $18 task cap</text>
+<rect class="bl-a" x="0" y="138" width="45" height="16"/>
+<rect class="bl-b" x="45" y="138" width="36" height="16"/>
+<text class="bl-val" x="89" y="151">15 + 12 = 27</text>
+<text class="bl-lab" x="0" y="182">PR had to stay a draft until a hand-off</text>
+<rect class="bl-b" x="0" y="192" width="66" height="16"/>
+<text class="bl-val" x="74" y="205">0 + 22 = 22</text>
+<text class="bl-lab" x="0" y="236">Other</text>
+<rect class="bl-amute" x="0" y="246" width="15" height="16"/>
+<rect class="bl-bmute" x="15" y="246" width="15" height="16"/>
+<text class="bl-val" x="38" y="259">5 + 5 = 10</text>
+<text class="bl-lab" x="0" y="290">Session stalled or could not be reached</text>
+<rect class="bl-amute" x="0" y="300" width="9" height="16"/>
+<rect class="bl-bmute" x="9" y="300" width="12" height="16"/>
+<text class="bl-val" x="29" y="313">3 + 4 = 7</text>
+<text class="bl-lab" x="0" y="344">Owner closed the PR</text>
+<rect class="bl-amute" x="0" y="354" width="12" height="16"/>
+<text class="bl-val" x="20" y="367">4 + 0 = 4</text>
+<text class="bl-lab" x="0" y="398">Judge rejected it twice</text>
+<rect class="bl-bmute" x="0" y="408" width="9" height="16"/>
+<text class="bl-val" x="17" y="421">0 + 3 = 3</text>
+</svg>
+            <figcaption>Figure 5. Failed attempts by cause. Run records on both factory databases, 6 to 10 Dec 2026, sorted by the recorded failure text. The line between the first two causes is approximate.</figcaption>
+          </figure>
+          <p>Four in ten attempts failed: 173 of 417. Only three failed because the judge rejected the code twice. That count has a limit: a judge reject that the session then fixed is not a failed attempt, so it does not tell how many defects the judge caught.</p>
+          <p><strong>Checks that cannot pass.</strong> The planner writes each acceptance check as a shell command, and the worker may not change it. Examples from the week:</p>
+          <ul>
+            <li><code>go test ./internal/...</code> run from the repo root, when the Go module sits under <code>go/</code>.</li>
+            <li><code>grep -c 'pattern' file | grep -qx 0</code>, which exits 1 under pipefail in the passing case.</li>
+            <li>A check that needs a guard test edited, in a spec that forbids editing guard tests.</li>
+            <li>A project gate that fails on a test the task may not touch, because main is already broken.</li>
+          </ul>
+          <p><strong>Commands the guard refuses.</strong> Factory B&rsquo;s own process requires a simulator run, a UI test script and screenshots. The worker guard refuses all three. A task session also cannot edit the body of its own open PR, so one wrong heading ends the task.</p>
+          <p><strong>The $18 cap.</strong> 27 attempts stopped at the cap, many with the work nearly done. A separate 14-day study of the same factories found 24 of 35 capped tasks were a single session with no PR pushed. The cap had been raised from $5 to $8, $12 and $18, and it bound at every level.</p>
+          <p><strong>The draft rule.</strong> 22 Factory B attempts died on a spec line that keeps the PR a draft until a hand-off to a session outside the factory. Twelve ended with &ldquo;merge blocked: the PR is a draft&rdquo;. In the other ten the worker was refused the command that would make its PR a draft, and stopped.</p>
+          <p>A failed attempt is rarely free. 35 Factory A tasks and 42 Factory B tasks ended the week without a merge.</p>
+        </section>
+
+        <section id="causes" aria-labelledby="causes-h">
+          <h2 id="causes-h">Seven root causes</h2>
+          <ol class="bl-list">
+            <li><strong>Every unusual case routes to the owner by default.</strong> The rules say &ldquo;the owner merges&rdquo;, &ldquo;the owner decides&rdquo; and &ldquo;only the owner settles&rdquo; for tiers, risk paths, guard files, budgets, criteria edits and refresh limits. The boss agent was given authority one case at a time, four times in nine days. Each grant removed one question type and left the rest. The boss role prompt is 2,927 words with 47 prohibitions; the planner&rsquo;s is 3,015 words with 54.</li>
+            <li><strong>The planner writes checks it never runs.</strong> 66 failed attempts hit a check that could not pass. Nobody in the run may fix a broken check: the worker fails, the planner re-files, and on Factory B a rewording needs the owner&rsquo;s approval per task.</li>
+            <li><strong>Risk is measured by file path, not by what changed.</strong> The runner core counts as a risk path, so 45% of Factory A merges were T3. A reworded error message and a removed deny rule get the same hold.</li>
+            <li><strong>Approval is tied to a commit, not to a change.</strong> Main moves about 40 times a day on Factory A. Each refresh makes a new head, and the approval is asked for again.</li>
+            <li><strong>The cap stops work without saving it.</strong> The session is not told its cap, pushes nothing early, and is cut at $18. The planner sizes tasks to $5 while the runner enforces $18.</li>
+            <li><strong>Failures outside the task have no owner.</strong> A red main, a timed-out gate or a stale guard binary blocks every PR behind it. No role is told to fix it first, so PRs wait for a person.</li>
+            <li><strong>Part of one product&rsquo;s flow runs outside the factory.</strong> Screenshots, simulator runs and some PR finishing are done by a session outside the factory. Tasks were reserved for hand-finishing 45 times on Factory B. Specs then wait on a hand-off the runner cannot see.</li>
+          </ol>
+          <p><strong>Noise hides the signal.</strong> The two factories sent about 1,000 phone alerts in 4.2 days. 194 said a factory was idle, and 360 reported an answer the boss or planner had already given. The planner was woken 396 times and changed nothing, at a cost of $103.</p>
+        </section>
+
+        <section id="changes" aria-labelledby="changes-h">
+          <h2 id="changes-h">What I am changing</h2>
+          <p>This is the plan, not a set of shipped results. The principle is one line: move from &ldquo;ask the owner unless allowed&rdquo; to &ldquo;the boss decides unless listed&rdquo;.</p>
+          <div class="bl-wide">
+            <div class="bl-table">
+              <table>
+                <thead><tr><th scope="col">Decision</th><th scope="col">This week</th><th scope="col">Planned</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Product design and tech design of a goal</th><td>Mixed into task questions</td><td>The owner, once per goal, before any task starts</td></tr>
+                  <tr><th scope="row">Merge of a PR the judge passed</th><td>The owner for T3, risk paths and guard files</td><td>Runner merges; the boss reviews T3 and reports</td></tr>
+                  <tr><th scope="row">Re-approval after a main merge</th><td>The owner, each new head</td><td>Nobody: approval follows the change</td></tr>
+                  <tr><th scope="row">More budget for one task</th><td>The owner, then the boss up to $40</td><td>Boss, inside a weekly envelope the owner sets</td></tr>
+                  <tr><th scope="row">Fixing a broken check in a spec</th><td>The owner, per task</td><td>Planner or boss, logged</td></tr>
+                  <tr><th scope="row">Red main, gate failure, stale build</th><td>Whoever notices</td><td>Boss, first priority, with a named fix task</td></tr>
+                  <tr><th scope="row">Removing or loosening a guard deny rule</th><td>The owner</td><td>The owner</td></tr>
+                  <tr><th scope="row">Release, new cost, credentials</th><td>The owner</td><td>The owner</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p>Ten fixes:</p>
+          <ol class="bl-list">
+            <li><strong>Approve designs, not merges.</strong> Each goal starts with a design PR. Approving it is a standing approval for every task in that goal.</li>
+            <li><strong>Dry-run every check at filing.</strong> The planner runs each acceptance command on main before a task is filed. It must run from the right folder and fail for the right reason. This targets the largest failure cause, 66 attempts.</li>
+            <li><strong>Let a broken check be fixed inside the run.</strong> The worker reports a spec defect, the boss amends the check, and the same PR continues.</li>
+            <li><strong>Bind approval to the change.</strong> An approved diff stays approved across main merges. A PR that keeps conflicting goes back to its coder.</li>
+            <li><strong>Judge notes replace judge holds.</strong> When the judge says merge, the PR merges. Unasked lines on a risk path go into the merge report for the boss to read after.</li>
+            <li><strong>Narrow the risk paths.</strong> T3 applies when a deny rule, hook, workflow or merge right is removed or loosened. Wording, added tests and new read-only commands are ordinary changes.</li>
+            <li><strong>Make the cap a checkpoint.</strong> Tell the session its cap, require a pushed branch by half of it, and let the boss extend once when a PR exists.</li>
+            <li><strong>Give product workers their own tools.</strong> Allow the simulator, UI test and screenshot commands per project, so evidence is captured inside the factory.</li>
+            <li><strong>Give outside failures an owner.</strong> Red main, gate infrastructure failures and stale builds page the boss, who fixes them before anything else merges.</li>
+            <li><strong>Cut the noise and the idle wakes.</strong> One digest twice a day plus real pages: a design to approve, the budget envelope, a release.</li>
+          </ol>
+          <p>Two guardrails: every boss decision stays in the daily digest with its reason, and auto-revert of a merge that turns main red is switched on.</p>
+          <p>If these land, 92 of this week&rsquo;s 104 questions would not reach me: about three a day instead of 25. Fixes 2, 3, 7 and 8 target the four rules behind 149 of 173 failed attempts. I will publish the same numbers again after the changes.</p>
+        </section>
+
+        <section id="method" class="bl-method" aria-labelledby="method-h">
+          <h2 id="method-h">Method and limits</h2>
+          <ul>
+            <li><strong>Source.</strong> Every number comes from the two factory databases, read on 10 Dec 2026 at 21:40, plus the runner&rsquo;s own flow and waste reports and the alert logs.</li>
+            <li><strong>Questions.</strong> I read all 104 answers recorded as mine and sorted each into one type. Another reader would move a few between types.</li>
+            <li><strong>Failures.</strong> Sorted by the failure text each run stored. A spec conflict and a guard refusal are sometimes the same event seen from two sides.</li>
+            <li><strong>Dollars.</strong> Model-priced estimates from session transcripts, not billing. The waste figures are the runner&rsquo;s own report, and its largest line overlaps the others.</li>
+            <li><strong>Hours on hold.</strong> Summed per PR, so parallel holds overlap.</li>
+            <li><strong>A moving target.</strong> The boss&rsquo;s authority changed during the week, so the trend is not yet visible.</li>
+            <li><strong>Not checked.</strong> I did not read session transcripts, so I cannot say how well workers used their time inside an attempt.</li>
+          </ul>
+        </section>
+      </div>
+      </article>
+      <nav class="ed-nexts wrap" aria-label="Related pages">
+        <a class="ed-next" href="/factories/who-merges/"><span class="ed-kicker">Reference</span><strong>Read the merge policy</strong><span class="ed-next-desc">The judge, the merge checks and the risk tiers in full.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+        <a class="ed-next" href="/guides/install/"><span class="ed-kicker">Guide</span><strong>Install Hivemill</strong><span class="ed-next-desc">Run a factory of your own.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+      </nav>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <a class="brand" href="/">Hivemill</a>
+        <p>Open source. Self-hosted. MIT licensed.</p>
+        <a href="https://github.com/volekerb/hivemill">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
