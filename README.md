@@ -21,7 +21,7 @@ Open `http://127.0.0.1:18440/`. Re-run the build after editing source files. The
 - `/demo/`: the actual dashboard exported with fictional demo data. Goals, tasks, resources, usage, alerts, selected filters and themes are browsable. No live factory is connected and no agents run. Some compound filters and fictional external PR links are unavailable and labeled accordingly.
 - `/catalog/`: searchable developer library with concise component rows and individual installation/reference pages.
 - `/factories/what/`: how the runner works, including the boundary between your machine and model providers.
-- `/guides/install/`, `/guides/ask-to-merge/`, `/guides/watch/`: installation, a worked delivery example, and monitoring. Existing guide URLs remain available.
+- `/guides/install/`, `/guides/ask-to-merge/`, `/guides/watch/`, `/guides/clean/`: installation, a worked delivery example, monitoring, and the built-in disk cleanup. Existing guide URLs remain available.
 - `/factories/who-merges/`: the judge, the mechanical merge checks and an interactive example of the merge decision.
 - `/blog/`: field data and notes from operating Hivemill factories, one article per directory.
 - `/work-with-me/`: a scoped implementation and pilot path.
