@@ -113,3 +113,21 @@
   .bl-fig { padding-inline: .8rem; }
   .bl-gates li { padding-left: 2.8rem; }
 }
+
+/* Build notes with original photographs and portrait video. */
+.bl-photo-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); align-items: center; gap: var(--ed-gap); }
+.bl-photo { margin: 0; }
+.bl-photo img, .bl-photo video { display: block; width: 100%; border-radius: 6px; }
+.bl-photo figcaption { margin-top: .75rem; font: 500 .78rem/1.55 var(--font-mono); color: var(--ink-2); }
+.bl-photo-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(.5rem, 1.5vw, 1rem); }
+.bl-walkthrough { grid-template-columns: minmax(0, 64fr) minmax(0, 27fr); }
+.bl-walkthrough video { aspect-ratio: 9 / 16; object-fit: cover; background: var(--ed-plate); }
+@media (max-width: 767px) {
+  .bl-photo-head { grid-template-columns: 1fr; gap: 1.5rem; }
+  .bl-photo-head .bl-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; gap: .75rem; }
+  .bl-photo-head .bl-stats strong { font-size: clamp(1.45rem, 6vw, 1.9rem); }
+  .bl-photo-head .bl-stats span { font-size: .85rem; }
+  .bl-photo-head .bl-photo { max-width: 24rem; }
+  .bl-walkthrough { grid-template-columns: 1fr; }
+  .bl-walkthrough video { max-width: 20rem; margin-inline: auto; }
+}

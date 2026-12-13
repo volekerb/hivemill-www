@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>The switch didn’t fit. A 3D-printed homelab rack | Hivemill</title>
+    <meta name="description" content="I moved a UniFi switch on top of a 5U rack, gave my spare monitor a job watching two Hivemill factories and put the Bambu Studio files up for download.">
+<link rel="icon" href="/assets/wordmark-light.svg" type="image/svg+xml">
+    <link rel="preload" href="/assets/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/assets/css/v2.css">
+    <link rel="stylesheet" href="/assets/css/factory.css?v=2026120803">
+    <link rel="stylesheet" href="/assets/css/editorial.css?v=2026111807">
+    <link rel="stylesheet" href="/assets/css/blog.css?v=2026121301">
+    <script type="module" src="/assets/js/factory.js?v=2026120803"></script>
+<!-- Generated search metadata: tools/site_metadata.py -->
+<link rel="canonical" href="https://hivemill.dev/blog/stackline-homelab/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hivemill">
+<meta property="og:title" content="The switch didn’t fit. A 3D-printed homelab rack | Hivemill">
+<meta property="og:description" content="I moved a UniFi switch on top of a 5U rack, gave my spare monitor a job watching two Hivemill factories and put the Bambu Studio files up for download.">
+<meta property="og:url" content="https://hivemill.dev/blog/stackline-homelab/">
+<meta property="og:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta property="og:image:width" content="1344">
+<meta property="og:image:height" content="752">
+<meta property="og:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The switch didn’t fit. A 3D-printed homelab rack | Hivemill">
+<meta name="twitter:description" content="I moved a UniFi switch on top of a 5U rack, gave my spare monitor a job watching two Hivemill factories and put the Bambu Studio files up for download.">
+<meta name="twitter:image" content="https://hivemill.dev/assets/brand/hive-mill-master.png">
+<meta name="twitter:image:alt" content="Hivemill honeycomb production line with amber workpieces">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Hivemill","item":"https://hivemill.dev/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://hivemill.dev/blog/"},{"@type":"ListItem","position":3,"name":"The switch didn’t fit. A 3D-printed homelab rack","item":"https://hivemill.dev/blog/stackline-homelab/"}]}</script>
+<!-- End generated search metadata -->
+</head>
+  <body class="editorial ed-blog">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site">
+      <div class="wrap">
+        <a class="brand" href="/"><svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M28 24 L18 30 L8 24 L8 12 L18 6 L28 12 Z"/><path d="M56 24 L46 30 L36 24 L36 12 L46 6 L56 12 Z"/></g><path d="M42 50 L32 56 L22 50 L22 38 L32 32 L42 38 Z" fill="#e9a100" stroke="#e9a100" stroke-width="4" stroke-linejoin="round"/></svg>Hivemill</a>
+        <nav aria-label="Site">
+<a href="/factories/what/">How it works</a>
+<a href="/demo/">Demo</a>
+<a href="/catalog/">Catalog</a>
+<a href="/blog/">Blog</a>
+<a href="/guides/install/">Install</a>
+<a href="/work-with-me/">Discuss a pilot</a>
+</nav>
+      </div>
+    </header>
+    <main id="main">
+      <article>
+      <section class="wrap bl-head bl-photo-head">
+        <div>
+          <p class="ed-kicker">Blog / Build notes</p>
+          <h1>The switch didn’t fit.</h1>
+          <p class="ed-lead">There’s a tape measure in my “before” photo. It’s open. It’s right there in front of the switch.</p>
+          <p class="bl-meta"><time datetime="2026-12-13">13 December 2026</time></p>
+          <ul class="bl-stats" aria-label="The build in numbers">
+            <li><strong>5U</strong><span>printed frame</span></li>
+            <li><strong>3</strong><span>computers</span></li>
+            <li><strong>&lt;7 min</strong><span>to get the dashboard running</span></li>
+          </ul>
+        </div>
+        <figure class="bl-photo">
+          <picture><img src="media/before.jpg" width="960" height="1280" fetchpriority="high" alt="A Mac mini on a Dell on a white UniFi switch, with a yellow tape measure stretched across the desk."></picture>
+          <figcaption>10 December. The switch was doing two jobs.</figcaption>
+        </figure>
+      </section>
+
+      <div class="wrap bl-body">
+        <section id="factory" aria-labelledby="factory-h">
+          <h2 id="factory-h">The factory on my desk</h2>
+          <p>My software factory ran just fine with a Dell and a Mac mini balanced on my network switch.</p>
+          <p>I use Herdr to check in on my coding agents. In <a href="/factories/what/">Hivemill</a>, one session works in its own checkout, runs tests and opens a pull request. Once CI passes, a fresh session reviews the change and the evidence. The sessions run here, call the model provider and carry on when I close my laptop.</p>
+          <p>I bought the Mac mini for iOS development. It runs its own factory, separate from the Proxmox cluster.</p>
+          <div class="bl-wide">
+            <h3 class="bl-cap-title" id="machines">Inside the rack, bottom to top</h3>
+            <div class="bl-table">
+              <table aria-labelledby="machines">
+                <thead><tr><th scope="col">Machine</th><th scope="col">Processor and memory</th><th scope="col">Storage</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Dell OptiPlex Micro 7010</th><td>Intel Core i5-13500T, 16 GB</td><td>256 GB WD SN740 NVMe</td></tr>
+                  <tr><th scope="row">Lenovo ThinkCentre M70q Gen&nbsp;3</th><td>Intel Core i5-12400T, 32 GB</td><td>512 GB WD SN740 NVMe</td></tr>
+                  <tr><th scope="row">Mac mini</th><td>Apple M5 Pro, 15 CPU cores, 24 GB unified memory</td><td>500 GB internal, as reported by macOS</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p>The Dell and Lenovo run Proxmox VE 9.2 with local LVM-thin storage. A <a href="https://pve.proxmox.com/pve-docs/pve-admin-guide.pdf#page=161">QDevice</a> gives the two-node cluster a third vote. Two votes make a quorum.</p>
+          <p>Each machine hosts a development VM with 12 GiB of RAM. The Lenovo also hosts VMs for NanoClaw and Home Assistant, plus a Debian LXC container for Plex. All five guests were running on 13 December. I still have a few small Docker services on my list.</p>
+        </section>
+
+        <section id="build" aria-labelledby="build-h">
+          <h2 id="build-h">How the switch ended up on top</h2>
+          <p>I use my Bambu Lab P2S daily. I wanted a bigger project and my desk back.</p>
+          <p>Claude Fable helped me plan a 3D-printed rack. I was amazed. I could spin it around in Three.js, open the CAD files and follow the assembly instructions.</p>
+          <p>I’m a UniFi fan. Dream Machine SE, two U7 Pro Max access points, even the doorbell. The catch was <em>which</em> eight-port switch I had.</p>
+          <p>The original drawing assumed a different switch, 210.4 mm wide. The rails are 222.25 mm apart. Mine is a <a href="https://techspecs.ui.com/unifi/switching/usw-pro-8-poe">UniFi Switch Pro 8 PoE</a> (USW-Pro-8-PoE). Ubiquiti lists it at 200 × 248 × 44 mm.</p>
+          <p>My revised drawing used 246 mm. Add two 15.875 mm rails and even that comes to 277.75 mm. My print bed is 256 mm wide. I kept the walls and put the switch on top.</p>
+          <div class="bl-wide bl-photo-pair">
+            <figure class="bl-photo">
+              <picture><img src="media/frame.jpg" width="960" height="1280" loading="lazy" alt="The empty white frame with honeycomb side panels and a row of eight openings across the top."></picture>
+              <figcaption>13 December. Eight openings in the patch panel, with a 4 mm spacer behind it. I ran the cables straight through.</figcaption>
+            </figure>
+            <figure class="bl-photo">
+              <picture><img src="media/finished.jpg" width="960" height="1280" loading="lazy" alt="The finished rack lit green from inside, with short patch leads curving down from the switch above it."></picture>
+              <figcaption>One unit each for the Dell and Lenovo, two for the Mac mini and one for the patch panel. The switch sits on a flat black deck.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section id="screen" aria-labelledby="screen-h">
+          <h2 id="screen-h">The bottom row of the screen</h2>
+          <p>I added a Philips Hue strip for fun. I love the green honeycomb it throws across the desk.</p>
+          <p>Next to it sat an MSI monitor and a Logitech keyboard in case I had to debug a machine in person. What a waste of a perfectly good screen.</p>
+          <p>I asked Opus 5.5 for a Daft Punk-style dashboard. It was running in under seven minutes.</p>
+          <figure class="bl-wide bl-photo">
+            <div class="bl-photo-pair bl-walkthrough">
+              <picture><img src="media/office.jpg" width="960" height="720" loading="lazy" alt="A blue and pink dashboard to the left of the green rack, a tube amplifier to the right and a round access point above."></picture>
+              <video controls playsinline preload="none" poster="media/finished.jpg" aria-label="A silent walk around the illuminated rack and its monitor" src="media/walkthrough.mp4">
+                <a href="media/walkthrough.mp4">Watch the silent video of the rack</a>
+              </video>
+            </div>
+            <figcaption>A silent walk around the rack.</figcaption>
+          </figure>
+          <p>My favourite bit is the bottom row. I can see what’s in progress, in CI, waiting to merge or on hold. Then there’s that little yellow 2. Two questions for me. I’d never get that from a CPU graph.</p>
+          <figure class="bl-wide bl-photo">
+            <picture><img src="media/dashboard.jpg" width="1280" height="960" loading="lazy" alt="The dashboard above the Logitech keyboard. The Lenovo row shows two questions in yellow, and the Mac mini row shows three tasks in progress."></picture>
+            <figcaption>Both factories, with private details blurred.</figcaption>
+          </figure>
+          <p>I used to look at that screen when something went wrong. Now I keep looking over when everything’s working. I’m ridiculously happy with it.</p>
+        </section>
+
+        <section id="files" class="bl-method" aria-labelledby="files-h">
+          <h2 id="files-h">Print the rack</h2>
+          <p><a href="stackline-p2s.3mf" download>Download the Bambu Studio project (.3mf)</a> or <a href="stackline-kit.zip" download>the full Stackline kit (.zip)</a> with STL files, available STEP files, source, hardware list and assembly guide.</p>
+          <p><strong>Use plates 1–12 for my layout.</strong> Plate 1 tests the keystone fit. Plate 12 is the flat black top. I set up the project for a 0.4 mm nozzle, 0.24 mm layers and black and white PETG Matte.</p>
+          <p>Re-slicing those 12 plates in Bambu Studio 2.8.2.61 gave an estimate of <strong>37 h 21 min and 1.29 kg of PETG</strong>, including the test piece. I haven’t reprinted the packaged project.</p>
+          <p><strong>Plate 13 is an optional replacement for plate 12.</strong> Measure first. The 251 × 226 mm tray has only 247.4 mm between its raised edges, less than the published 248 mm.</p>
+        </section>
+      </div>
+      </article>
+      <nav class="ed-nexts wrap" aria-label="Related pages">
+        <a class="ed-next" href="/blog/rules-were-the-bottleneck/"><span class="ed-kicker">Field data</span><strong>The rules were the bottleneck.</strong><span class="ed-next-desc">What slowed these two factories down over a week.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+        <a class="ed-next" href="/guides/install/"><span class="ed-kicker">Guide</span><strong>Install Hivemill</strong><span class="ed-next-desc">Run a factory of your own.</span><span class="ed-next-arrow" aria-hidden="true">↗</span></a>
+      </nav>
+    </main>
+    <footer class="site">
+      <div class="wrap">
+        <a class="brand" href="/">Hivemill</a>
+        <p>Open source. Self-hosted. MIT licensed.</p>
+        <a href="https://github.com/volekerb/hivemill">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </footer>
+  </body>
+</html>
