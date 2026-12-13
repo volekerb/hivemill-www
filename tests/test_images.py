@@ -1,6 +1,6 @@
-"""The site's product screenshots: every <picture> is complete and every file is registered.
+"""Product screenshots and blog photography: check picture markup, files and dimensions.
 
-Reads the committed pages and assets/img only; no network, no browser, no clock.
+Reads the committed pages and media only; no network, no browser, no clock.
 Run: python3 -m unittest discover -s tests -p test_images.py
 """
 import json
@@ -58,6 +58,15 @@ def resolve(page, ref):
     return (page.parent / ref).resolve()
 
 
+def is_blog_photo(page, pic):
+    # A print or workbench photo has no light and dark UI variants.
+    if page.parent.parent != ROOT / "blog" or len(pic) != 1:
+        return False
+    tag, image = pic[0]
+    return (tag == "img" and "srcset" not in image and
+            re.fullmatch(r"media/[^/]+\.jpg", image.get("src", "")) is not None)
+
+
 class TestImages(unittest.TestCase):
     def test_pages_have_screenshots(self):
         # Product evidence belongs on its relevant guide; the homepage no longer
@@ -95,6 +104,8 @@ class TestImages(unittest.TestCase):
     def test_light_dark_webp_png_and_density(self):
         for page in pages():
             for pic in parse(page).pictures:
+                if is_blog_photo(page, pic):
+                    continue
                 where = page.relative_to(ROOT)
                 refs = []
                 for t, a in pic:
@@ -122,6 +133,19 @@ class TestImages(unittest.TestCase):
                 dark = [a for t, a in pic if t == "source" and "dark" in a.get("media", "")]
                 if not NATIVE.match(Path(img["src"]).name):
                     self.assertTrue(dark, f"{where}: {img['src']} has no prefers-color-scheme: dark source")
+
+    def test_blog_photos_are_local_jpegs_without_exif(self):
+        from PIL import Image
+        for page in (ROOT / "blog").glob("*/index.html"):
+            for pic in parse(page).pictures:
+                if is_blog_photo(page, pic):
+                    path = resolve(page, pic[0][1]["src"])
+                    self.assertEqual(path.parent, page.parent / "media")
+                    self.assertTrue(path.is_file(), f"Missing photo: {path}")
+                    with Image.open(path) as im:
+                        self.assertEqual(im.format, "JPEG", path)
+                        self.assertFalse(im.getexif(), f"Strip EXIF before publishing {path}")
+                        im.verify()
 
     def test_every_file_is_registered_and_used(self):
         entries = {e["file"]: e for e in json.loads((IMG / "SOURCES.json").read_text())}
